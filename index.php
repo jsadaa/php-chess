@@ -5,9 +5,9 @@ declare(strict_types=1);
 require './vendor/autoload.php';
 
 use App\Element\Board;
-use App\Service\Printer;
+use App\Service\Display;
 
-$board = new Board();
+$board = Board::new();
 $board->init();
 
-Printer::board($board);
+Display::board($board);
