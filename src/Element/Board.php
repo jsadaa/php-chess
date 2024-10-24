@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Element;
 
+use App\Element\Meta\PieceType;
 use App\Element\Meta\Pos;
 use App\Element\Meta\Color;
 use App\Element\Piece\Bishop;
@@ -13,10 +14,14 @@ use App\Element\Piece\Pawn;
 use App\Element\Piece\Piece;
 use App\Element\Piece\Queen;
 use App\Element\Piece\Rook;
+use App\Engine\CastleSide;
+use App\Engine\Move;
+use App\Engine\Rules;
+use Exception;
 
 final class Board
 {
-    /** @var Piece|null[] $squareCases  */
+    /** @var array<Piece|null> $squareCases  */
     private array $squareCases = [];
 
     /** @var int[] $EDGES  */
@@ -36,8 +41,8 @@ final class Board
     private const array MAILBOX120 = [
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-        -1, 0, 1, 2, 3, 4, 5, 6, 7, -1,
-        -1, 8, 9, 10, 11, 12, 13, 14, 15, -1,
+        -1,  0,  1,  2,  3,  4,  5,  6,  7, -1,
+        -1,  8,  9, 10, 11, 12, 13, 14, 15, -1,
         -1, 16, 17, 18, 19, 20, 21, 22, 23, -1,
         -1, 24, 25, 26, 27, 28, 29, 30, 31, -1,
         -1, 32, 33, 34, 35, 36, 37, 38, 39, -1,
@@ -56,9 +61,15 @@ final class Board
     private const array BISHOP_MOVES = [
         -11, -9, 9, 11
     ];
+    private Color $currentSide = Color::WHITE;
 
-    public function __construct()
+    private function __construct()
     {
+    }
+
+    public static function new(): self
+    {
+        return new self();
     }
 
     public function init(): void
@@ -80,38 +91,10 @@ final class Board
             Pawn::new(Color::BLACK, Pos::F7),
             Pawn::new(Color::BLACK, Pos::G7),
             Pawn::new(Color::BLACK, Pos::H7),
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null,
             Pawn::new(Color::WHITE, Pos::A2),
             Pawn::new(Color::WHITE, Pos::B2),
             Pawn::new(Color::WHITE, Pos::C2),
@@ -131,7 +114,7 @@ final class Board
         ];
     }
 
-    /** @return Piece|null[] */
+    /** @return array<Piece|null> */
     public function squareCases(): array
     {
         return $this->squareCases;
@@ -156,5 +139,339 @@ final class Board
     public function isOccupiedAt(Pos $pos): bool
     {
         return $this->getPieceAt($pos) !== null;
+    }
+
+    public function currentColor(): Color
+    {
+        return $this->currentSide;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function isAttackedAt(Pos $pos, Color $opponent): bool
+    {
+
+        $movesList = $this->movesListOf($opponent);
+
+        foreach ($movesList as $move) {
+            if ($move->to()->isAt($pos)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<Move>
+     * @throws Exception
+     */
+    public function movesListOf(?Color $color): array
+    {
+        $color = $color === null ? $this->currentColor() : $color;
+        $moves = [];
+
+        foreach ($this->squareCases() as $piece) {
+            if ($piece === null || !$piece->color()->is($color)) {
+                continue;
+            }
+
+            $pieceMoves = match (true) {
+                $piece instanceof Pawn => $this->pawnMoves($piece->position()),
+                $piece instanceof Rook => $this->rookMoves($piece->position()),
+                $piece instanceof Knight => $this->knightMoves($piece->position()),
+                $piece instanceof Bishop => $this->bishopMoves($piece->position()),
+                $piece instanceof Queen => $this->queenMoves($piece->position()),
+                $piece instanceof King => $this->kingMoves($piece->position()),
+                default => [],
+            };
+
+            $moves = array_merge($moves, $pieceMoves);
+        }
+
+        return $moves;
+    }
+
+    /**
+     * @return array<Move>
+     * @throws Exception
+     */
+    public function kingMoves(Pos $startPos): array
+    {
+        /** @var Move[] $moves */
+        $moves = [];
+
+        $movesDeltas = array_merge(self::ROOK_MOVES, self::BISHOP_MOVES);
+        $currentPiece = $this->getPieceAt($startPos);
+
+        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::KING)) {
+            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
+            throw new Exception('Invalid piece type for king moves. detected: ' . $entity);
+        }
+
+        $currentColor = $this->currentColor();
+        $opponentColor = $currentColor->opponent();
+
+        // Regular moves
+
+        foreach ($movesDeltas as $delta) {
+            $mailbox120Pos = self::MAILBOX120[
+                self::MAILBOX64[$startPos->toMailbox64()] + $delta
+            ];
+
+            if ($mailbox120Pos !== - 1) {
+                continue;
+            }
+
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+            if (
+                !$this->isOccupiedAt($nextPos) &&
+                $this->getPieceAt($nextPos)->color()->is($opponentColor)
+            ) {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
+        }
+
+        if ($currentPiece->isAttacked() || $currentPiece->hasMoved()) {
+            return $moves;
+        }
+
+        // Castling
+
+        if (Rules::kingCanCastle($this, $currentColor, $startPos, CastleSide::KING_SIDE)) {
+            $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::G1 : Pos::G8);
+        }
+
+
+        if (Rules::kingCanCastle($this, $currentColor, $startPos, CastleSide::QUEEN_SIDE)) {
+            $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8);
+        }
+
+        return $moves;
+    }
+
+    /**
+     * @return array<Move>
+     * @throws Exception
+     */
+    private function rookMoves(Pos $startPos): array
+    {
+        $movesDeltas = self::ROOK_MOVES;
+        $currentPiece = $this->getPieceAt($startPos);
+
+        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::ROOK)) {
+            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
+            throw new Exception('Invalid piece type for rook moves. detected: ' . $entity);
+        }
+
+        return $this->rectilinearMoves($movesDeltas, $startPos);
+    }
+
+    /**
+     * @param Pos $startPos
+     * @return array<Move>
+     * @throws Exception
+     */
+    private function knightMoves(Pos $startPos): array
+    {
+        /** @var Move[] $moves */
+        $moves = [];
+
+        $movesDeltas = self::KNIGHT_MOVES;
+        $currentPiece = $this->getPieceAt($startPos);
+
+        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::KNIGHT)) {
+            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
+            throw new Exception('Invalid piece type for knight moves. detected: ' . $entity);
+        }
+
+        $currentColor = $this->currentColor();
+        $opponentColor = $currentColor->opponent();
+
+        foreach ($movesDeltas as $delta) {
+            $mailbox120Pos = self::MAILBOX120[
+                self::MAILBOX64[$startPos->toMailbox64()] + $delta
+            ];
+
+            if ($mailbox120Pos !== - 1) {
+                continue;
+            }
+
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+            if (
+                !$this->isOccupiedAt($nextPos) ||
+                $this->getPieceAt($nextPos)->color()->is($opponentColor)
+            ) {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
+        }
+
+        return $moves;
+    }
+
+    /**
+     * @param Pos $startPos
+     * @return array<Move>
+     * @throws Exception
+     */
+    private function bishopMoves(Pos $startPos): array {
+        $movesDeltas = self::BISHOP_MOVES;
+        $currentPiece = $this->getPieceAt($startPos);
+
+        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::BISHOP)) {
+            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
+            throw new Exception('Invalid piece type for bishop moves. detected: ' . $entity);
+        }
+
+        return $this->rectilinearMoves($movesDeltas, $startPos);
+    }
+
+    /**
+     * @param array $movesDeltas
+     * @param Pos $startPos
+     * @return array
+     */
+    private function rectilinearMoves(array $movesDeltas, Pos $startPos): array
+    {
+        /** @var Move[] $moves */
+        $moves = [];
+
+        $currentColor = $this->currentColor();
+        $opponentColor = $currentColor->opponent();
+
+        $count = count($movesDeltas);
+
+        for ($index = 0, $factor = 1; $index < $count; $index++, $factor++) {
+            $mailbox120Pos = self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + ($index * $factor)];
+
+            if ($mailbox120Pos !== -1) {
+                continue;
+            }
+
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+            if (
+                !$this->isOccupiedAt($nextPos) ||
+                $this->getPieceAt($nextPos)->color()->is($opponentColor)
+            ) {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
+        }
+
+        return $moves;
+    }
+
+    /**
+     * @param Pos $startPos
+     * @return array<Move>
+     * @throws Exception
+     */
+    private function queenMoves(Pos $startPos): array
+    {
+        $currentPiece = $this->getPieceAt($startPos);
+
+        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::QUEEN)) {
+            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
+            throw new Exception('Invalid piece type for queen moves. detected: ' . $entity);
+        }
+
+        return array_merge(
+            $this->rookMoves($startPos),
+            $this->bishopMoves($startPos)
+        );
+    }
+
+    /**
+     * @param Pos $startPos
+     * @return array<Move>
+     * @throws Exception
+     */
+    private function pawnMoves(Pos $startPos): array
+    {
+        /** @var Move[] $moves */
+        $moves = [];
+
+        $currentPiece = $this->getPieceAt($startPos);
+
+        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::PAWN)) {
+            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
+            throw new Exception('Invalid piece type for pawn moves. detected: ' . $entity);
+        }
+
+        if ($currentPiece->color()->is(Color::WHITE)) {
+            # UPPER SQUARE
+            $mailbox120Pos = self::MAILBOX120[
+                self::MAILBOX64[$startPos->toMailbox64()] - 10
+            ];
+
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+            // If the pawn has arrived at the last rank, it must be promoted
+            if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
+                if ($mailbox120Pos < 8) {
+                    $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
+                    $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
+                    $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
+                    $moves[] = Move::new($startPos, $nextPos, PieceType::KNIGHT);
+                } else {
+                    $moves[] = Move::new($startPos, $nextPos);
+                }
+            }
+
+            # SECOND UPPER SQUARE (if the pawn has not moved yet)
+            if (!$currentPiece->hasMoved()) {
+                $mailbox120Pos = self::MAILBOX120[
+                    self::MAILBOX64[$startPos->toMailbox64()] - 20
+                ];
+
+                $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+                if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
+                    $moves[] = Move::new($startPos, $nextPos);
+                }
+            }
+
+            // TODO Implement captures
+
+            return $moves;
+        }
+
+        # LOWER SQUARE
+        $mailbox120Pos = self::MAILBOX120[
+            self::MAILBOX64[$startPos->toMailbox64()] + 10
+        ];
+
+        $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+        // If the pawn has arrived at the last rank, it must be promoted
+        if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
+            if ($mailbox120Pos > 55) {
+                $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
+                $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
+                $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
+                $moves[] = Move::new($startPos, $nextPos, PieceType::KNIGHT);
+            } else {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
+        }
+
+        # SECOND LOWER SQUARE (if the pawn has not moved yet)
+        if (!$currentPiece->hasMoved()) {
+            $mailbox120Pos = self::MAILBOX120[
+                self::MAILBOX64[$startPos->toMailbox64()] + 20
+            ];
+
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+
+            if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
+        }
+
+        // TODO Implement captures
+
+        return $moves;
     }
 }
