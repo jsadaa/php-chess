@@ -2,6 +2,7 @@
 
 namespace App\Engine;
 
+use App\Element\Meta\PieceType;
 use App\Element\Meta\Pos;
 
 final readonly class Move
@@ -9,13 +10,14 @@ final readonly class Move
     private function __construct(
         private Pos $from,
         private Pos $to,
+        private ?PieceType $promote
     )
     {
     }
 
-    public static function new(Pos $from, Pos $to): self
+    public static function new(Pos $from, Pos $to, ?PieceType $promote = null): self
     {
-        return new self($from, $to);
+        return new self($from, $to, $promote);
     }
 
     public function from(): Pos
@@ -26,5 +28,15 @@ final readonly class Move
     public function to(): Pos
     {
         return $this->to;
+    }
+
+    public function promote(): ?PieceType
+    {
+        return $this->promote;
+    }
+
+    public function isPromotion(): bool
+    {
+        return $this->promote !== null;
     }
 }
