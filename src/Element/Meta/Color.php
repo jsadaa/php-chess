@@ -19,4 +19,12 @@ enum Color
     {
         return $this === $color;
     }
+
+    public function opponent(): Color
+    {
+        return match ($this) {
+            self::WHITE => self::BLACK,
+            self::BLACK => self::WHITE,
+        };
+    }
 }
