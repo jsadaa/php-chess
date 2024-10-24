@@ -211,10 +211,11 @@ enum Pos : int
             96 => self::F1,
             97 => self::G1,
             98 => self::H1,
+            default => throw new \InvalidArgumentException("Invalid mailbox64 value: $value"),
         };
     }
 
-    public static function fromInt(int $value): Pos
+    public static function fromMailbox120(int $value): Pos
     {
         return match ($value) {
             0 => self::A8,
@@ -281,6 +282,7 @@ enum Pos : int
             61 => self::F1,
             62 => self::G1,
             63 => self::H1,
+            default => throw new \InvalidArgumentException("Invalid mailbox120 value: $value"),
         };
     }
 }
