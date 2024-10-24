@@ -7,7 +7,6 @@ use App\Element\Piece\Piece;
 
 enum Icon: string
 {
-
     case PAWN = '♟';
     case KNIGHT = '♞';
     case BISHOP = '♝';
