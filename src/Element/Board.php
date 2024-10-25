@@ -201,7 +201,7 @@ final class Board
      * @return array<Move>
      * @throws Exception
      */
-    public function kingMoves(Pos $startPos): array
+    private function kingMoves(Pos $startPos): array
     {
         /** @var Move[] $moves */
         $moves = [];
