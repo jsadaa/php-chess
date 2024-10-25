@@ -567,7 +567,7 @@ final class Board
     /**
      * @throws Exception
      */
-    public function move(Move $move): bool
+    public function applyMove(Move $move): bool
     {
         $startPos = $move->from();
         $nextPos = $move->to();
