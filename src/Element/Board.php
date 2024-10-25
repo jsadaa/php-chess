@@ -587,8 +587,6 @@ final class Board
         $this->setPieceAt($nextPos, $playingPiece);
         $this->setPieceAt($startPos, null);
 
-        $this->halfMove();
-
         # PAWN EN PASSANT RULES
 
         if ($playingPiece instanceof Pawn) {
@@ -666,6 +664,7 @@ final class Board
 
         # NEXT TURN
 
+        $this->halfMove();
         $this->changeTrait();
 
         // TODO: Add history
