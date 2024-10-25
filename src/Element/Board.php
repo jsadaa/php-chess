@@ -226,10 +226,7 @@ final class Board
 
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
-            if (
-                !$this->isOccupiedAt($nextPos) &&
-                $this->getPieceAt($nextPos)->color()->is($opponentColor)
-            ) {
+            if (!$this->isOccupiedAt($nextPos) && $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -298,10 +295,7 @@ final class Board
 
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
-            if (
-                !$this->isOccupiedAt($nextPos) ||
-                $this->getPieceAt($nextPos)->color()->is($opponentColor)
-            ) {
+            if (!$this->isOccupiedAt($nextPos) || $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -349,10 +343,7 @@ final class Board
 
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
-            if (
-                !$this->isOccupiedAt($nextPos) ||
-                $this->getPieceAt($nextPos)->color()->is($opponentColor)
-            ) {
+            if (!$this->isOccupiedAt($nextPos) || $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
