@@ -27,7 +27,7 @@ final readonly class Display
 
             if (in_array($i, [7, 15, 23, 31, 39, 47, 55, 63])) {
                 Display::separator();
-                Display::rowNumber($i + 1);
+                Display::rowNumber($i - 7);
                 echo PHP_EOL;
             }
         }
