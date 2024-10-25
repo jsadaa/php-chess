@@ -207,9 +207,7 @@ final class Board
         // Regular moves
 
         foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = self::MAILBOX120[
-                self::MAILBOX64[$startPos->toMailbox64()] + $delta
-            ];
+            $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
 
             if ($mailbox120Pos === - 1) {
                 continue;
@@ -282,9 +280,7 @@ final class Board
         $opponentColor = $currentColor->opponent();
 
         foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = self::MAILBOX120[
-                self::MAILBOX64[$startPos->toMailbox64()] + $delta
-            ];
+            $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
 
             if ($mailbox120Pos === - 1) {
                 continue;
@@ -336,9 +332,7 @@ final class Board
         $count = count($movesDeltas);
 
         for ($index = 0, $factor = 1; $index < $count; $index++, $factor++) {
-            $mailbox120Pos = self::MAILBOX120[
-                self::MAILBOX64[$startPos->toMailbox64()] + ($index * $factor)
-            ];
+            $mailbox120Pos = $this->getMailbox120Pos($startPos, ($index * $factor));
 
             if ($mailbox120Pos === -1) {
                 continue;
@@ -396,9 +390,7 @@ final class Board
 
         if ($currentPiece->color()->is(Color::WHITE)) {
             # UPPER SQUARE
-            $mailbox120Pos = self::MAILBOX120[
-                self::MAILBOX64[$startPos->toMailbox64()] - 10
-            ];
+            $mailbox120Pos = $this->getMailbox120Pos($startPos, (-10));
 
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
@@ -416,9 +408,7 @@ final class Board
 
             # SECOND UPPER SQUARE (if the pawn has not moved yet)
             if (!$currentPiece->hasMoved()) {
-                $mailbox120Pos = self::MAILBOX120[
-                    self::MAILBOX64[$startPos->toMailbox64()] - 20
-                ];
+                $mailbox120Pos = $this->getMailbox120Pos($startPos, (-20));
 
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
@@ -433,9 +423,7 @@ final class Board
         }
 
         # LOWER SQUARE
-        $mailbox120Pos = self::MAILBOX120[
-            self::MAILBOX64[$startPos->toMailbox64()] + 10
-        ];
+        $mailbox120Pos = $this->getMailbox120Pos($startPos, 10);
 
         $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
@@ -453,9 +441,7 @@ final class Board
 
         # SECOND LOWER SQUARE (if the pawn has not moved yet)
         if (!$currentPiece->hasMoved()) {
-            $mailbox120Pos = self::MAILBOX120[
-                self::MAILBOX64[$startPos->toMailbox64()] + 20
-            ];
+            $mailbox120Pos = $this->getMailbox120Pos($startPos, 20);
 
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
@@ -467,5 +453,15 @@ final class Board
         // TODO Implement captures
 
         return $moves;
+    }
+
+    /**
+     * @param Pos $startPos
+     * @param mixed $delta
+     * @return int|mixed
+     */
+    private function getMailbox120Pos(Pos $startPos, mixed $delta): mixed
+    {
+        return self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + $delta];
     }
 }
