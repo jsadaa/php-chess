@@ -179,7 +179,7 @@ final class Board
      * @param int $delta
      * @return int
      */
-    private function getMailbox120Pos(Pos $startPos, int $delta): int
+    private function mailboxOf(Pos $startPos, int $delta): int
     {
         return self::MAILBOX120[self::MAILBOX64[$startPos->value] + $delta];
     }
@@ -235,7 +235,7 @@ final class Board
         // Regular moves
 
         foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
+            $mailbox120Pos = $this->mailboxOf($startPos, $delta);
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -290,7 +290,7 @@ final class Board
         $opponentColor = $currentColor->opponent();
 
         foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
+            $mailbox120Pos = $this->mailboxOf($startPos, $delta);
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -329,7 +329,7 @@ final class Board
         foreach ($movesDeltas as $delta) {
             $factor = 1;
             while (true) {
-                $mailbox120Pos = $this->getMailbox120Pos($startPos, $factor * $delta);
+                $mailbox120Pos = $this->mailboxOf($startPos, $factor * $delta);
                 if ($mailbox120Pos === -1) {
                     break;
                 }
