@@ -40,8 +40,9 @@ final readonly class Move
         return $this->promote !== null;
     }
 
-    public function isEqualTo(Move $move): bool
+    public function isSameAs(Move $move): bool
     {
-        return $this->from() === $move->from() && $this->to() === $move->to();
+        return $this->from->value === $move->from->value &&
+            $this->to->value === $move->to->value;
     }
 }
