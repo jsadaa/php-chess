@@ -23,10 +23,6 @@ final class Board
 {
     /** @var array<Piece|null> $squareCases  */
     private array $squareCases = [];
-    /** @var int[] $EDGES  */
-    private const array EDGES = [
-        7, 15, 23, 31, 39, 47, 55, 63,
-    ];
     /** @var int[] $MAILBOX64  */
     private const array MAILBOX64 = [
         21, 22, 23, 24, 25, 26, 27, 28,
@@ -110,12 +106,6 @@ final class Board
     public function squareCases(): array
     {
         return $this->squareCases;
-    }
-
-    /** @return int[] */
-    public function edges(): array
-    {
-        return self::EDGES;
     }
 
     public function getPieceAt(Pos $pos): ?Piece

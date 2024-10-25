@@ -25,7 +25,7 @@ final readonly class Display
             Display::separator();
             Display::piece($piece);
 
-            if (in_array($i, $board->edges())) {
+            if (in_array($i, [7, 15, 23, 31, 39, 47, 55, 63])) {
                 Display::separator();
                 Display::rowNumber($i + 1);
                 echo PHP_EOL;
