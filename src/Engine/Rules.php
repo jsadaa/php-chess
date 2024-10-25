@@ -4,7 +4,6 @@ namespace App\Engine;
 
 use App\Element\Board;
 use App\Element\Meta\Color;
-use App\Element\Meta\PieceType;
 use App\Element\Meta\Pos;
 use App\Element\Piece\Rook;
 use Exception;
@@ -15,7 +14,7 @@ final class Rules
         -10, 10, -1, 1
     ];
     public const array KNIGHT_MOVES = [
-        -21, -19, -12, -8, 8, 12, 19, 21
+        -12, -21, -19, -8, 12, 21, 19, 8
     ];
     public const array BISHOP_MOVES = [
         -11, -9, 9, 11
