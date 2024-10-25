@@ -23,11 +23,11 @@ final class Board
 {
     /** @var array<Piece|null> $squareCases  */
     private array $squareCases = [];
-
     /** @var int[] $EDGES  */
     private const array EDGES = [
         7, 15, 23, 31, 39, 47, 55, 63,
     ];
+    /** @var int[] $MAILBOX64  */
     private const array MAILBOX64 = [
         21, 22, 23, 24, 25, 26, 27, 28,
         31, 32, 33, 34, 35, 36, 37, 38,
@@ -38,6 +38,7 @@ final class Board
         81, 82, 83, 84, 85, 86, 87, 88,
         91, 92, 93, 94, 95, 96, 97, 98,
     ];
+    /** @var int[] $MAILBOX120  */
     private const array MAILBOX120 = [
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -51,15 +52,6 @@ final class Board
         -1, 56, 57, 58, 59, 60, 61, 62, 63, -1,
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-    ];
-    private const array ROOK_MOVES = [
-        -10, 10, -1, 1
-    ];
-    private const array KNIGHT_MOVES = [
-        -21, -19, -12, -8, 8, 12, 19, 21
-    ];
-    private const array BISHOP_MOVES = [
-        -11, -9, 9, 11
     ];
     private Color $currentSide = Color::WHITE;
 
@@ -201,7 +193,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = array_merge(self::ROOK_MOVES, self::BISHOP_MOVES);
+        $movesDeltas = array_merge(Rules::ROOK_MOVES, Rules::BISHOP_MOVES);
         $currentPiece = $this->getPieceAt($startPos);
 
         if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::KING)) {
@@ -219,7 +211,7 @@ final class Board
                 self::MAILBOX64[$startPos->toMailbox64()] + $delta
             ];
 
-            if ($mailbox120Pos !== - 1) {
+            if ($mailbox120Pos === - 1) {
                 continue;
             }
 
@@ -257,7 +249,7 @@ final class Board
      */
     private function rookMoves(Pos $startPos): array
     {
-        $movesDeltas = self::ROOK_MOVES;
+        $movesDeltas = Rules::ROOK_MOVES;
         $currentPiece = $this->getPieceAt($startPos);
 
         if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::ROOK)) {
@@ -278,7 +270,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = self::KNIGHT_MOVES;
+        $movesDeltas = Rules::KNIGHT_MOVES;
         $currentPiece = $this->getPieceAt($startPos);
 
         if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::KNIGHT)) {
@@ -294,7 +286,7 @@ final class Board
                 self::MAILBOX64[$startPos->toMailbox64()] + $delta
             ];
 
-            if ($mailbox120Pos !== - 1) {
+            if ($mailbox120Pos === - 1) {
                 continue;
             }
 
@@ -317,7 +309,7 @@ final class Board
      * @throws Exception
      */
     private function bishopMoves(Pos $startPos): array {
-        $movesDeltas = self::BISHOP_MOVES;
+        $movesDeltas = Rules::BISHOP_MOVES;
         $currentPiece = $this->getPieceAt($startPos);
 
         if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::BISHOP)) {
@@ -344,9 +336,11 @@ final class Board
         $count = count($movesDeltas);
 
         for ($index = 0, $factor = 1; $index < $count; $index++, $factor++) {
-            $mailbox120Pos = self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + ($index * $factor)];
+            $mailbox120Pos = self::MAILBOX120[
+                self::MAILBOX64[$startPos->toMailbox64()] + ($index * $factor)
+            ];
 
-            if ($mailbox120Pos !== -1) {
+            if ($mailbox120Pos === -1) {
                 continue;
             }
 
