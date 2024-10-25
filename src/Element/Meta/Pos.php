@@ -285,4 +285,154 @@ enum Pos : int
             default => throw new \InvalidArgumentException("Invalid mailbox120 value: $value"),
         };
     }
+
+    public function add(int $value): Pos
+    {
+        return match ($this) {
+            self::A8 => self::fromMailbox120(0 + $value),
+            self::B8 => self::fromMailbox120(1 + $value),
+            self::C8 => self::fromMailbox120(2 + $value),
+            self::D8 => self::fromMailbox120(3 + $value),
+            self::E8 => self::fromMailbox120(4 + $value),
+            self::F8 => self::fromMailbox120(5 + $value),
+            self::G8 => self::fromMailbox120(6 + $value),
+            self::H8 => self::fromMailbox120(7 + $value),
+            self::A7 => self::fromMailbox120(8 + $value),
+            self::B7 => self::fromMailbox120(9 + $value),
+            self::C7 => self::fromMailbox120(10 + $value),
+            self::D7 => self::fromMailbox120(11 + $value),
+            self::E7 => self::fromMailbox120(12 + $value),
+            self::F7 => self::fromMailbox120(13 + $value),
+            self::G7 => self::fromMailbox120(14 + $value),
+            self::H7 => self::fromMailbox120(15 + $value),
+            self::A6 => self::fromMailbox120(16 + $value),
+            self::B6 => self::fromMailbox120(17 + $value),
+            self::C6 => self::fromMailbox120(18 + $value),
+            self::D6 => self::fromMailbox120(19 + $value),
+            self::E6 => self::fromMailbox120(20 + $value),
+            self::F6 => self::fromMailbox120(21 + $value),
+            self::G6 => self::fromMailbox120(22 + $value),
+            self::H6 => self::fromMailbox120(23 + $value),
+            self::A5 => self::fromMailbox120(24 + $value),
+            self::B5 => self::fromMailbox120(25 + $value),
+            self::C5 => self::fromMailbox120(26 + $value),
+            self::D5 => self::fromMailbox120(27 + $value),
+            self::E5 => self::fromMailbox120(28 + $value),
+            self::F5 => self::fromMailbox120(29 + $value),
+            self::G5 => self::fromMailbox120(30 + $value),
+            self::H5 => self::fromMailbox120(31 + $value),
+            self::A4 => self::fromMailbox120(32 + $value),
+            self::B4 => self::fromMailbox120(33 + $value),
+            self::C4 => self::fromMailbox120(34 + $value),
+            self::D4 => self::fromMailbox120(35 + $value),
+            self::E4 => self::fromMailbox120(36 + $value),
+            self::F4 => self::fromMailbox120(37 + $value),
+            self::G4 => self::fromMailbox120(38 + $value),
+            self::H4 => self::fromMailbox120(39 + $value),
+            self::A3 => self::fromMailbox120(40 + $value),
+            self::B3 => self::fromMailbox120(41 + $value),
+            self::C3 => self::fromMailbox120(42 + $value),
+            self::D3 => self::fromMailbox120(43 + $value),
+            self::E3 => self::fromMailbox120(44 + $value),
+            self::F3 => self::fromMailbox120(45 + $value),
+            self::G3 => self::fromMailbox120(46 + $value),
+            self::H3 => self::fromMailbox120(47 + $value),
+            self::A2 => self::fromMailbox120(48 + $value),
+            self::B2 => self::fromMailbox120(49 + $value),
+            self::C2 => self::fromMailbox120(50 + $value),
+            self::D2 => self::fromMailbox120(51 + $value),
+            self::E2 => self::fromMailbox120(52 + $value),
+            self::F2 => self::fromMailbox120(53 + $value),
+            self::G2 => self::fromMailbox120(54 + $value),
+            self::H2 => self::fromMailbox120(55 + $value),
+            self::A1 => self::fromMailbox120(56 + $value),
+            self::B1 => self::fromMailbox120(57 + $value),
+            self::C1 => self::fromMailbox120(58 + $value),
+            self::D1 => self::fromMailbox120(59 + $value),
+            self::E1 => self::fromMailbox120(60 + $value),
+            self::F1 => self::fromMailbox120(61 + $value),
+            self::G1 => self::fromMailbox120(62 + $value),
+            self::H1 => self::fromMailbox120(63 + $value),
+        };
+    }
+
+    public function isWhitePawnStarting(): bool
+    {
+        return match ($this) {
+            self::A2, self::B2, self::C2, self::D2, self::E2, self::F2, self::G2, self::H2 => true,
+            default => false,
+        };
+    }
+
+    public function isBlackPawnStarting(): bool
+    {
+        return match ($this) {
+            self::A7, self::B7, self::C7, self::D7, self::E7, self::F7, self::G7, self::H7 => true,
+            default => false,
+        };
+    }
+
+    public function isWhitePawnDoubleMove(): bool
+    {
+        return match ($this) {
+            self::A4, self::B4, self::C4, self::D4, self::E4, self::F4, self::G4, self::H4 => true,
+            default => false,
+        };
+    }
+
+    public function isBlackPawnDoubleMove(): bool
+    {
+        return match ($this) {
+            self::A5, self::B5, self::C5, self::D5, self::E5, self::F5, self::G5, self::H5 => true,
+            default => false,
+        };
+    }
+
+    public function isWhitePawnPromotion(): bool
+    {
+        return match ($this) {
+            self::A8, self::B8, self::C8, self::D8, self::E8, self::F8, self::G8, self::H8 => true,
+            default => false,
+        };
+    }
+
+    public function isBlackPawnPromotion(): bool
+    {
+        return match ($this) {
+            self::A1, self::B1, self::C1, self::D1, self::E1, self::F1, self::G1, self::H1 => true,
+            default => false,
+        };
+    }
+
+    public function isWhiteKingCastlingKingSide(): bool
+    {
+        return match ($this) {
+            self::G1 => true,
+            default => false,
+        };
+    }
+
+    public function isWhiteKingCastlingQueenSide(): bool
+    {
+        return match ($this) {
+            self::C1 => true,
+            default => false,
+        };
+    }
+
+    public function isBlackKingCastlingKingSide(): bool
+    {
+        return match ($this) {
+            self::G8 => true,
+            default => false,
+        };
+    }
+
+    public function isBlackKingCastlingQueenSide(): bool
+    {
+        return match ($this) {
+            self::C8 => true,
+            default => false,
+        };
+    }
 }
