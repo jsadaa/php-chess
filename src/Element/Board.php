@@ -146,6 +146,11 @@ final class Board
         return false;
     }
 
+    private function hasEnPassantCandidate(): bool
+    {
+        return $this->enPassant() !== null;
+    }
+
     private function enPassant(): ?Pos
     {
         return $this->enPassant;
@@ -160,6 +165,8 @@ final class Board
     {
         return self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + $delta];
     }
+
+    // Moves generation
 
     /** @return array<Move>
      * @throws Exception
@@ -500,13 +507,13 @@ final class Board
         $moves = [];
 
         if (
-            ($this->getPieceAt($nextPos) !== null && $this->getPieceAt($nextPos)->color()->is($currentColor->opponent())) ||
-            ($this->enPassant() !== null && $this->enPassant()->isAt($nextPos))
+            ($this->isOccupiedAt($nextPos) && $this->getPieceAt($nextPos)->color()->is($currentColor->opponent())) ||
+            ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos))
         ) {
-            $lastRowCondition = $currentColor->is(Color::WHITE) ? $mailbox120Pos < 8 : $mailbox120Pos > 55;
+            $canPromote = $currentColor->is(Color::WHITE) ? $mailbox120Pos < 8 : $mailbox120Pos > 55;
 
             // If the pawn has arrived at the last rank, it must be promoted
-            if ($lastRowCondition) {
+            if ($canPromote) {
                 $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
                 $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
                 $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
