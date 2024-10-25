@@ -433,7 +433,15 @@ final class Board
 
             if ($mailbox120Pos !== -1) {
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
-                $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::WHITE, $mailbox120Pos, $startPos, $nextPos));
+                $moves[] = array_merge(
+                    $moves,
+                    $this->pawnCapturesMoves(
+                        Color::WHITE,
+                        $mailbox120Pos,
+                        $startPos,
+                        $nextPos
+                    )
+                );
             }
 
             # CAPTURE UPPER RIGHT
@@ -441,7 +449,15 @@ final class Board
 
             if ($mailbox120Pos !== -1) {
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
-                $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::WHITE, $mailbox120Pos, $startPos, $nextPos));
+                $moves[] = array_merge(
+                    $moves,
+                    $this->pawnCapturesMoves(
+                        Color::WHITE,
+                        $mailbox120Pos,
+                        $startPos,
+                        $nextPos
+                    )
+                );
             }
 
             return $moves;
@@ -480,7 +496,14 @@ final class Board
 
         if ($mailbox120Pos !== -1) {
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
-            $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::BLACK, $mailbox120Pos, $startPos, $nextPos));
+            $moves[] = array_merge(
+                $moves,
+                $this->pawnCapturesMoves(
+                    Color::BLACK,
+                    $mailbox120Pos,
+                    $startPos, $nextPos
+                )
+            );
         }
 
         # CAPTURE LOWER RIGHT
@@ -489,7 +512,15 @@ final class Board
 
         if ($mailbox120Pos !== -1) {
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
-            $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::BLACK, $mailbox120Pos, $startPos, $nextPos));
+            $moves[] = array_merge(
+                $moves,
+                $this->pawnCapturesMoves(
+                    Color::BLACK,
+                    $mailbox120Pos,
+                    $startPos,
+                    $nextPos
+                )
+            );
         }
 
         return $moves;
