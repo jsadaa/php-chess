@@ -10,6 +10,16 @@ use Exception;
 
 final class Rules
 {
+    public const array ROOK_MOVES = [
+        -10, 10, -1, 1
+    ];
+    public const array KNIGHT_MOVES = [
+        -21, -19, -12, -8, 8, 12, 19, 21
+    ];
+    public const array BISHOP_MOVES = [
+        -11, -9, 9, 11
+    ];
+
     /**
      * @throws Exception
      */
