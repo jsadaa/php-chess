@@ -79,4 +79,9 @@ final readonly class Display
         echo Icon::fromPiece($piece)->value . " ";
         self::setConsoleColorToGreen();
     }
+
+    public static function clearScreen(): void
+    {
+        echo chr(27) . chr(91) . 'H' . chr(27) . chr(91) . 'J';
+    }
 }
