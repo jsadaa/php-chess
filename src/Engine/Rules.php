@@ -39,7 +39,7 @@ final class Rules
 
             if (
                 $kingSideRook instanceof Rook &&
-                !$kingSideRook->hasMoved()
+                !$kingSideRook->hasAlreadyMoved()
             ) {
 
                 $kingSidePathF = $currentColor->is(Color::WHITE) ? Pos::F1 : Pos::F8;
@@ -60,7 +60,7 @@ final class Rules
 
         if (
             $queenSideRook instanceof Rook &&
-            !$queenSideRook->hasMoved()
+            !$queenSideRook->hasAlreadyMoved()
         ) {
 
             $queenSidePathB = $currentColor->is(Color::WHITE) ? Pos::B1 : Pos::B8;
