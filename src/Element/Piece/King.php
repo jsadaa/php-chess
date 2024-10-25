@@ -30,6 +30,11 @@ final class King implements Piece
         return $this->pos;
     }
 
+    public function moveTo(Pos $pos): void
+    {
+        $this->pos = $pos;
+    }
+
     public function color(): Color
     {
         return $this->color;
@@ -40,7 +45,7 @@ final class King implements Piece
         return $this->value;
     }
 
-    public function hasMoved(): bool
+    public function hasAlreadyMoved(): bool
     {
         return $this->hasMoved;
     }
@@ -53,5 +58,10 @@ final class King implements Piece
     public function attack(): void
     {
         $this->isAttacked = true;
+    }
+
+    public function firstMove(): void
+    {
+        $this->hasMoved = true;
     }
 }

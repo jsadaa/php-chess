@@ -12,9 +12,11 @@ interface Piece
 {
     public static function new(Color $color, Pos $pos): self;
     public function position(): Pos;
+    public function moveTo(Pos $pos): void;
     public function color(): Color;
     public function value(): int;
-    public function hasMoved(): bool;
+    public function hasAlreadyMoved(): bool;
+    public function firstMove(): void;
     public function isAttacked(): bool;
     public function attack(): void;
 }

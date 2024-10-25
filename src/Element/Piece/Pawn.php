@@ -30,6 +30,11 @@ final class Pawn implements Piece
         return $this->pos;
     }
 
+    public function moveTo(Pos $pos): void
+    {
+        $this->pos = $pos;
+    }
+
     public function color(): Color
     {
         return $this->color;
@@ -40,7 +45,7 @@ final class Pawn implements Piece
         return $this->value;
     }
 
-    public function hasMoved(): bool
+    public function hasAlreadyMoved(): bool
     {
         return $this->hasMoved;
     }
@@ -53,5 +58,21 @@ final class Pawn implements Piece
     public function attack(): void
     {
         $this->isAttacked = true;
+    }
+
+    public function firstMove(): void
+    {
+        $this->hasMoved = true;
+    }
+
+    public function promoteTo(PieceType $type): Queen|Knight|Bishop|Rook
+    {
+        return match ($type) {
+            PieceType::QUEEN => Queen::new($this->color, $this->pos),
+            PieceType::KNIGHT => Knight::new($this->color, $this->pos),
+            PieceType::BISHOP => Bishop::new($this->color, $this->pos),
+            PieceType::ROOK => Rook::new($this->color, $this->pos),
+            default => throw new \InvalidArgumentException('Invalid piece type for pawn promotion. detected: ' . $type->value)
+        };
     }
 }
