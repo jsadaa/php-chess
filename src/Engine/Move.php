@@ -30,7 +30,7 @@ final readonly class Move
         return $this->to;
     }
 
-    public function promote(): ?PieceType
+    public function promotion(): ?PieceType
     {
         return $this->promote;
     }
