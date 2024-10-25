@@ -48,7 +48,7 @@ final class Engine
 
         $search = array_filter(
             $possibleMoves,
-            fn(Move $move) => $move->isEqualTo($cmdMove)
+            fn(Move $move) => $move->isSameAs($cmdMove)
         );
 
         if (empty($search)) {
@@ -57,7 +57,7 @@ final class Engine
         }
 
         try {
-            $this->board->applyMove($cmdMove);
+            $this->board()->applyMove($cmdMove);
         } catch (\Exception $e) {
             echo 'Error: ' . $e->getMessage() . PHP_EOL;
             exit(1);
