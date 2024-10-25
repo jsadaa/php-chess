@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Engine;
+namespace App\Game\Rules;
 
 enum CastleSide
 {

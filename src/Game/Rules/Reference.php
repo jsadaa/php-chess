@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Engine;
+namespace App\Game\Rules;
 
-use App\Element\Board;
-use App\Element\Meta\Color;
-use App\Element\Meta\Pos;
-use App\Element\Piece\Rook;
+use App\Game\Element\Board;
+use App\Game\Element\Meta\Color;
+use App\Game\Element\Meta\Pos;
+use App\Game\Element\Piece\Rook;
 use Exception;
 
-final class Rules
+final class Reference
 {
     public const array ROOK_MOVES = [
         -10, 10, -1, 1

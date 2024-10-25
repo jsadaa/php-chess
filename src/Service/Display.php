@@ -2,9 +2,9 @@
 
 namespace App\Service;
 
-use App\Element\Board;
-use App\Element\Meta\Color;
-use App\Element\Piece\Piece;
+use App\Game\Element\Board;
+use App\Game\Element\Meta\Color;
+use App\Game\Element\Piece\Piece;
 
 final readonly class Display
 {

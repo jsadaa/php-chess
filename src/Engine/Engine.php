@@ -2,8 +2,9 @@
 
 namespace App\Engine;
 
-use App\Element\Board;
-use App\Element\Meta\Pos;
+use App\Game\Element\Board;
+use App\Game\Element\Meta\Pos;
+use App\Game\Rules\Move;
 
 final class Engine
 {

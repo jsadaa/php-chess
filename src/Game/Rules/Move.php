@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Engine;
+namespace App\Game\Rules;
 
-use App\Element\Meta\PieceType;
-use App\Element\Meta\Pos;
+use App\Game\Element\Meta\PieceType;
+use App\Game\Element\Meta\Pos;
 
 final readonly class Move
 {

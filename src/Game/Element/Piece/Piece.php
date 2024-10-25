@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Element\Piece;
+namespace App\Game\Element\Piece;
 
-use App\Element\Meta\Pos;
-use App\Element\Meta\Color;
-use App\Element\Meta\PieceType;
+use App\Game\Element\Meta\Color;
+use App\Game\Element\Meta\Pos;
 
 interface Piece
 {

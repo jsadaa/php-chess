@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require './vendor/autoload.php';
 
-use App\Element\Board;
 use App\Engine\Engine;
+use App\Game\Element\Board;
 use App\Service\Display;
 
 ini_set('memory_limit', '512M');

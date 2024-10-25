@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace App\Element;
+namespace App\Game\Element;
 
-use App\Element\Meta\PieceType;
-use App\Element\Meta\Pos;
-use App\Element\Meta\Color;
-use App\Element\Piece\Bishop;
-use App\Element\Piece\King;
-use App\Element\Piece\Knight;
-use App\Element\Piece\Pawn;
-use App\Element\Piece\Piece;
-use App\Element\Piece\Queen;
-use App\Element\Piece\Rook;
-use App\Engine\CastleSide;
-use App\Engine\Move;
-use App\Engine\Rules;
+use App\Game\Element\Meta\Color;
+use App\Game\Element\Meta\PieceType;
+use App\Game\Element\Meta\Pos;
+use App\Game\Element\Piece\Bishop;
+use App\Game\Element\Piece\King;
+use App\Game\Element\Piece\Knight;
+use App\Game\Element\Piece\Pawn;
+use App\Game\Element\Piece\Piece;
+use App\Game\Element\Piece\Queen;
+use App\Game\Element\Piece\Rook;
+use App\Game\Rules\CastleSide;
+use App\Game\Rules\Move;
+use App\Game\Rules\Reference;
 use Exception;
 
 final class Board
@@ -226,7 +226,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = array_merge(Rules::ROOK_MOVES, Rules::BISHOP_MOVES);
+        $movesDeltas = array_merge(Reference::ROOK_MOVES, Reference::BISHOP_MOVES);
         $startPos = $piece->position();
 
         $currentColor = $this->currentColor();
@@ -253,12 +253,12 @@ final class Board
 
         // Castling
 
-        if (Rules::kingCanCastle($this, $currentColor, $startPos, CastleSide::KING_SIDE)) {
+        if (Reference::kingCanCastle($this, $currentColor, $startPos, CastleSide::KING_SIDE)) {
             $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::G1 : Pos::G8);
         }
 
 
-        if (Rules::kingCanCastle($this, $currentColor, $startPos, CastleSide::QUEEN_SIDE)) {
+        if (Reference::kingCanCastle($this, $currentColor, $startPos, CastleSide::QUEEN_SIDE)) {
             $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8);
         }
 
@@ -271,7 +271,7 @@ final class Board
      */
     private function rookMoves(Queen|Rook $piece): array
     {
-        return $this->rectilinearMoves(Rules::ROOK_MOVES, $piece);
+        return $this->rectilinearMoves(Reference::ROOK_MOVES, $piece);
     }
 
     /**
@@ -283,7 +283,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = Rules::KNIGHT_MOVES;
+        $movesDeltas = Reference::KNIGHT_MOVES;
         $startPos = $piece->position();
 
         $currentColor = $this->currentColor();
@@ -310,7 +310,7 @@ final class Board
      * @return array<Move>
      */
     private function bishopMoves(Bishop|Queen $piece): array {
-        return $this->rectilinearMoves(Rules::BISHOP_MOVES, $piece);
+        return $this->rectilinearMoves(Reference::BISHOP_MOVES, $piece);
     }
 
     /**

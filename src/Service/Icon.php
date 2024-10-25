@@ -2,14 +2,13 @@
 
 namespace App\Service;
 
-use App\Element\Meta\PieceType;
-use App\Element\Piece\Bishop;
-use App\Element\Piece\King;
-use App\Element\Piece\Knight;
-use App\Element\Piece\Pawn;
-use App\Element\Piece\Piece;
-use App\Element\Piece\Queen;
-use App\Element\Piece\Rook;
+use App\Game\Element\Piece\Bishop;
+use App\Game\Element\Piece\King;
+use App\Game\Element\Piece\Knight;
+use App\Game\Element\Piece\Pawn;
+use App\Game\Element\Piece\Piece;
+use App\Game\Element\Piece\Queen;
+use App\Game\Element\Piece\Rook;
 
 enum Icon: string
 {

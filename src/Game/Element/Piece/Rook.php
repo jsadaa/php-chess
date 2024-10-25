@@ -2,18 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Element\Piece;
+namespace App\Game\Element\Piece;
 
-use App\Element\Meta\Pos;
-use App\Element\Meta\Color;
-use App\Element\Meta\PieceType;
+use App\Game\Element\Meta\Color;
+use App\Game\Element\Meta\Pos;
 
-final class Bishop implements Piece
+final class Rook implements Piece
 {
     private function __construct(
         private readonly Color $color,
         private Pos $pos,
-        private readonly int $value = 3,
+        private readonly int $value = 5,
         private bool $hasMoved = false,
         private bool $isAttacked = false,
     )
