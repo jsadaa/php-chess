@@ -564,6 +564,9 @@ final class Board
 
     // Apply Move
 
+    /**
+     * @throws Exception
+     */
     public function move(Move $move): bool
     {
         $startPos = $move->from();
@@ -657,6 +660,25 @@ final class Board
         // TODO: Add history
         // TODO: Check if the king is in check
 
+        if ($this->checkOn($this->currentColor())) {
+            // TODO undo move
+            return false;
+        }
+
         return true;
+    }
+
+    // TODO undo move
+
+    /**
+     * @throws Exception
+     */
+    private function checkOn(Color $color): bool
+    {
+        $kingPos = array_filter(
+            $this->squareCases(),
+            fn($piece) => $piece instanceof King && $piece->color()->is($color)
+        )[0]->position();
+        return $this->isAttackedAt($kingPos, $color->opponent());
     }
 }
