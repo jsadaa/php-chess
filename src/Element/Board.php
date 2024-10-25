@@ -115,10 +115,12 @@ final class Board
         return $this->squareCases[$pos->value];
     }
 
-    public function setPieceAt(Pos $pos, ?Piece $piece): void
+    public function setPieceAt(Pos $pos, ?Piece $piece): ?Piece
     {
         $piece?->moveTo($pos);
         $this->squareCases[$pos->value] = $piece;
+
+        return $piece;
     }
 
     public function isOccupiedAt(Pos $pos): bool
@@ -136,7 +138,7 @@ final class Board
      */
     public function isAttackedAt(Pos $pos, Color $opponent): bool
     {
-        $movesList = $this->movesListOf($opponent);
+        $movesList = $this->movesListOf($opponent, true);
 
         foreach ($movesList as $move) {
             if ($move->to()->isAt($pos)) {
@@ -187,7 +189,7 @@ final class Board
     /** @return array<Move>
      * @throws Exception
      */
-    public function movesListOf(?Color $color): array
+    public function movesListOf(?Color $color, bool $includeIllegalMoves = false): array
     {
         $color = $color === null ? $this->currentColor() : $color;
         $moves = [];
@@ -209,6 +211,8 @@ final class Board
 
             $moves = array_merge($moves, $pieceMoves);
         }
+
+        // TODO: Filter illegal moves
 
         return $moves;
     }
@@ -238,7 +242,7 @@ final class Board
 
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
-            if (!$this->isOccupiedAt($nextPos) && $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
+            if (!$this->isOccupiedAt($nextPos) || $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -316,25 +320,32 @@ final class Board
      */
     private function rectilinearMoves(array $movesDeltas, Piece $piece): array
     {
-        /** @var Move[] $moves */
         $moves = [];
 
         $currentColor = $this->currentColor();
         $opponentColor = $currentColor->opponent();
         $startPos = $piece->position();
 
-        $count = count($movesDeltas);
+        foreach ($movesDeltas as $delta) {
+            $factor = 1;
+            while (true) {
+                $mailbox120Pos = $this->getMailbox120Pos($startPos, $factor * $delta);
+                if ($mailbox120Pos === -1) {
+                    break;
+                }
 
-        for ($index = 0, $factor = 1; $index < $count; $index++, $factor++) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, ($index * $factor));
-            if ($mailbox120Pos === -1) {
-                continue;
-            }
+                $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+                if ($this->isOccupiedAt($nextPos)) {
+                    if ($this->getPieceAt($nextPos)->color()->is($opponentColor)) {
+                        $moves[] = Move::new($startPos, $nextPos);
+                    }
 
-            if (!$this->isOccupiedAt($nextPos) || $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
+                    break;
+                }
+
                 $moves[] = Move::new($startPos, $nextPos);
+                $factor++;
             }
         }
 
@@ -361,164 +372,55 @@ final class Board
      */
     private function pawnMoves(Pawn $piece): array
     {
-        /** @var Move[] $moves */
         $moves = [];
         $startPos = $piece->position();
+        $color = $piece->color();
+        $direction = $color->is(Color::WHITE) ? -8 : 8;
 
-        # WHITE PAWN
+        // ONE STEP FORWARD
+        $nextPos = $startPos->add($direction);
 
-        if ($piece->color()->is(Color::WHITE)) {
-            # UPPER SQUARE
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, (-10));
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
-
-            // If the pawn has arrived at the last rank, it must be promoted
-            if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
-                if ($mailbox120Pos < 8) {
-                    $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
-                    $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
-                    $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
-                    $moves[] = Move::new($startPos, $nextPos, PieceType::KNIGHT);
-                } else {
-                    $moves[] = Move::new($startPos, $nextPos);
-                }
-            }
-
-            # SECOND UPPER SQUARE (if the pawn has not moved yet)
-            if (!$piece->hasAlreadyMoved()) {
-                $mailbox120Pos = $this->getMailbox120Pos($startPos, (-20));
-
-                $nextPos = Pos::fromMailbox120($mailbox120Pos);
-
-                if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
-                    $moves[] = Move::new($startPos, $nextPos);
-                }
-            }
-
-            # CAPTURE UPPER LEFT
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, (-11));
-
-            if ($mailbox120Pos !== -1) {
-                $nextPos = Pos::fromMailbox120($mailbox120Pos);
-                $moves = array_merge(
-                    $moves,
-                    $this->pawnCapturesMoves(
-                        Color::WHITE,
-                        $startPos,
-                        $nextPos
-                    )
-                );
-            }
-
-            # CAPTURE UPPER RIGHT
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, (-9));
-
-            if ($mailbox120Pos !== -1) {
-                $nextPos = Pos::fromMailbox120($mailbox120Pos);
-                $moves = array_merge(
-                    $moves,
-                    $this->pawnCapturesMoves(
-                        Color::WHITE,
-                        $startPos,
-                        $nextPos
-                    )
-                );
-            }
-
-            return $moves;
-        }
-
-        # BLACK PAWN
-
-        # LOWER SQUARE
-        $mailbox120Pos = $this->getMailbox120Pos($startPos, 10);
-        $nextPos = Pos::fromMailbox120($mailbox120Pos);
-
-        // If the pawn has arrived at the last rank, it must be promoted
-        if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
-            if ($mailbox120Pos > 55) {
-                $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
-                $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
-                $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
-                $moves[] = Move::new($startPos, $nextPos, PieceType::KNIGHT);
+        if (!$this->isOccupiedAt($nextPos)) {
+            if ($nextPos->isPromotionRow($color)) {
+                $moves = array_merge($moves, $this->generatePawnPromotions($startPos, $nextPos));
             } else {
                 $moves[] = Move::new($startPos, $nextPos);
             }
-        }
 
-        # SECOND LOWER SQUARE (if the pawn has not moved yet)
-        if (!$piece->hasAlreadyMoved()) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, 20);
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
-
-            if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
+            // TWO STEPS FORWARD
+            $nextPos = $nextPos->add($direction);
+            if (!$piece->hasAlreadyMoved() && !$this->isOccupiedAt($nextPos)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
 
-        # CAPTURE LOWER LEFT
-        $mailbox120Pos = $this->getMailbox120Pos($startPos, 9);
+        // Captures
+        $captures = [
+            $startPos->add($direction - 1),
+            $startPos->add($direction + 1),
+        ];
 
-        if ($mailbox120Pos !== -1) {
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
-            $moves = array_merge(
-                $moves,
-                $this->pawnCapturesMoves(
-                    Color::BLACK,
-                    $startPos,
-                    $nextPos
-                )
-            );
-        }
-
-        # CAPTURE LOWER RIGHT
-        $mailbox120Pos = $this->getMailbox120Pos($startPos, 11);
-
-        if ($mailbox120Pos !== -1) {
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
-            $moves = array_merge(
-                $moves,
-                $this->pawnCapturesMoves(
-                    Color::BLACK,
-                    $startPos,
-                    $nextPos
-                )
-            );
+        foreach ($captures as $nextPos) {
+            if ($nextPos->isPromotionRow($color)) {
+                $moves = array_merge($moves, $this->generatePawnPromotions($startPos, $nextPos));
+            } elseif ($this->isOccupiedAt($nextPos) && $this->getPieceAt($nextPos)->color()->is($color->opponent())) {
+                $moves[] = Move::new($startPos, $nextPos);
+            } elseif ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
         }
 
         return $moves;
     }
 
-    /**
-     * @param Color $currentColor
-     * @param Pos $startPos
-     * @param Pos $nextPos
-     * @return array<Move>
-     */
-    private function pawnCapturesMoves(Color $currentColor, Pos $startPos, Pos $nextPos): array
+    private function generatePawnPromotions(Pos $startPos, Pos $nextPos): array
     {
-        $moves = [];
-
-        if (
-            ($this->isOccupiedAt($nextPos) && $this->getPieceAt($nextPos)->color()->is($currentColor->opponent())) ||
-            ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos))
-        ) {
-            $canPromote = $currentColor->is(Color::WHITE) ?
-                $startPos->isWhitePawnPromotion() :
-                $startPos->isBlackPawnPromotion();
-
-            // If the pawn has arrived at the last rank, it must be promoted
-            if ($canPromote) {
-                $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
-                $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
-                $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
-                $moves[] = Move::new($startPos, $nextPos, PieceType::KNIGHT);
-            } else {
-                $moves[] = Move::new($startPos, $nextPos);
-            }
-        }
-
-        return $moves;
+        return [
+            Move::new($startPos, $nextPos, PieceType::QUEEN),
+            Move::new($startPos, $nextPos, PieceType::ROOK),
+            Move::new($startPos, $nextPos, PieceType::BISHOP),
+            Move::new($startPos, $nextPos, PieceType::KNIGHT),
+        ];
     }
 
     // Apply Move
@@ -530,7 +432,7 @@ final class Board
     {
         $startPos = $move->from();
         $nextPos = $move->to();
-        $enPassant = false;
+        $boardState = clone $this;
 
         if (!$this->isOccupiedAt($startPos)) {
             throw new Exception('No piece at start position');
@@ -543,33 +445,28 @@ final class Board
             $playingPiece->firstMove();
         }
 
-        $this->setPieceAt($nextPos, $playingPiece);
+        $playingPiece = $this->setPieceAt($nextPos, $playingPiece);
         $this->setPieceAt($startPos, null);
 
         # PAWN EN PASSANT RULES
 
         if ($playingPiece instanceof Pawn) {
-            if ($playingPiece->color()->is(Color::WHITE)) {
-                if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
-                    $takenPiece = $this->getPieceAt($nextPos->add(8));
-                    $this->setPieceAt($nextPos->add(8), null);
-                }
+            $color = $playingPiece->color();
+            $direction = $color->is(Color::WHITE) ? -8 : 8;
 
-                if ($startPos->isWhitePawnStarting() && $nextPos->isWhitePawnDoubleMove()) {
-                    $this->setEnPassantCandidate($nextPos->add(8));
-                    $enPassant = true;
-                }
-            } else {
-                if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
-                    $takenPiece = $this->getPieceAt($nextPos->add(-8));
-                    $this->setPieceAt($nextPos->add(-8), null);
-                }
-
-                if ($startPos->isBlackPawnStarting() && $nextPos->isBlackPawnDoubleMove()) {
-                    $this->setEnPassantCandidate($nextPos->add(-8));
-                    $enPassant = true;
-                }
+            if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
+                $opponentPawnPos = $nextPos->add(-$direction);
+                $takenPiece = $this->getPieceAt($opponentPawnPos);
+                $this->setPieceAt($opponentPawnPos, null);
             }
+
+            if ($startPos->isStartingPosition($color) && $nextPos->isAt($startPos->add(2 * $direction))) {
+                $this->setEnPassantCandidate($startPos->add($direction));
+            } else {
+                $this->setEnPassantCandidate(null);
+            }
+        } else {
+            $this->setEnPassantCandidate(null);
         }
 
         # KING CASTLING RULES
@@ -603,21 +500,13 @@ final class Board
         # PAWN PROMOTION RULES
 
         if ($move->isPromotion() && $playingPiece instanceof Pawn) {
-            /** @var Pawn $current */
-            $current = $this->getPieceAt($nextPos);
-            $this->setPieceAt($nextPos, $current->promoteTo($move->promotion()));
-        }
-
-        # SET EN PASSANT CANDIDATE TO NULL IF NO EN PASSANT MOVE
-
-        if (!$enPassant) {
-            $this->setEnPassantCandidate(null);
+            $this->setPieceAt($nextPos, $playingPiece->promoteTo($move->promotion()));
         }
 
         # CHECK IF THE KING IS IN CHECK
 
         if ($this->checkOn($playingPiece->color())) {
-            // TODO undo move
+            $this->undoMove($boardState);
             return false;
         }
 
@@ -631,7 +520,13 @@ final class Board
         return true;
     }
 
-    // TODO undo move
+    public function undoMove(Board $copy): void
+    {
+        $this->squareCases = $copy->squareCases;
+        $this->currentSide = $copy->currentSide;
+        $this->enPassant = $copy->enPassant;
+        $this->ply = $copy->ply;
+    }
 
     /**
      * @throws Exception
