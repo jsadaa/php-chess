@@ -312,7 +312,7 @@ final class Board
     /**
      * @param array $movesDeltas
      * @param Piece $piece
-     * @return array
+     * @return array<Move>
      */
     private function rectilinearMoves(array $movesDeltas, Piece $piece): array
     {
@@ -400,7 +400,7 @@ final class Board
 
             if ($mailbox120Pos !== -1) {
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
-                $moves[] = array_merge(
+                $moves = array_merge(
                     $moves,
                     $this->pawnCapturesMoves(
                         Color::WHITE,
@@ -415,7 +415,7 @@ final class Board
 
             if ($mailbox120Pos !== -1) {
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
-                $moves[] = array_merge(
+                $moves = array_merge(
                     $moves,
                     $this->pawnCapturesMoves(
                         Color::WHITE,
@@ -461,7 +461,7 @@ final class Board
 
         if ($mailbox120Pos !== -1) {
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
-            $moves[] = array_merge(
+            $moves = array_merge(
                 $moves,
                 $this->pawnCapturesMoves(
                     Color::BLACK,
@@ -476,7 +476,7 @@ final class Board
 
         if ($mailbox120Pos !== -1) {
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
-            $moves[] = array_merge(
+            $moves = array_merge(
                 $moves,
                 $this->pawnCapturesMoves(
                     Color::BLACK,
@@ -640,8 +640,11 @@ final class Board
     {
         $kingPos = array_filter(
             $this->squareCases(),
-            fn(Piece $piece) => $piece instanceof King && $piece->color()->is($color)
-        )[0]->position();
+            fn(Piece|null $piece) => $piece instanceof King && $piece->color()->is($color)
+        );
+
+        $kingPos = array_values($kingPos)[0]->position();
+
         return $this->isAttackedAt($kingPos, $color->opponent());
     }
 }
