@@ -50,6 +50,7 @@ final class Board
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     ];
     private Color $currentSide = Color::WHITE;
+    private ?Pos $enPassant = null;
 
     private function __construct()
     {
@@ -145,6 +146,21 @@ final class Board
         return false;
     }
 
+    private function enPassant(): ?Pos
+    {
+        return $this->enPassant;
+    }
+
+    /**
+     * @param Pos $startPos
+     * @param int $delta
+     * @return int
+     */
+    private function mailbox120Pos(Pos $startPos, int $delta): int
+    {
+        return self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + $delta];
+    }
+
     /** @return array<Move>
      * @throws Exception
      */
@@ -197,7 +213,7 @@ final class Board
         // Regular moves
 
         foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
+            $mailbox120Pos = $this->mailbox120Pos($startPos, $delta);
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -269,7 +285,7 @@ final class Board
         $opponentColor = $currentColor->opponent();
 
         foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
+            $mailbox120Pos = $this->mailbox120Pos($startPos, $delta);
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -320,7 +336,7 @@ final class Board
         $count = count($movesDeltas);
 
         for ($index = 0, $factor = 1; $index < $count; $index++, $factor++) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, ($index * $factor));
+            $mailbox120Pos = $this->mailbox120Pos($startPos, ($index * $factor));
             if ($mailbox120Pos === -1) {
                 continue;
             }
@@ -375,9 +391,11 @@ final class Board
             throw new Exception('Invalid piece type for pawn moves. detected: ' . $entity);
         }
 
+        # WHITE PAWN
+
         if ($currentPiece->color()->is(Color::WHITE)) {
             # UPPER SQUARE
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, (-10));
+            $mailbox120Pos = $this->mailbox120Pos($startPos, (-10));
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
             // If the pawn has arrived at the last rank, it must be promoted
@@ -394,7 +412,7 @@ final class Board
 
             # SECOND UPPER SQUARE (if the pawn has not moved yet)
             if (!$currentPiece->hasMoved()) {
-                $mailbox120Pos = $this->getMailbox120Pos($startPos, (-20));
+                $mailbox120Pos = $this->mailbox120Pos($startPos, (-20));
 
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
@@ -403,13 +421,29 @@ final class Board
                 }
             }
 
-            // TODO Implement captures
+            # CAPTURE UPPER LEFT
+            $mailbox120Pos = $this->mailbox120Pos($startPos, (-11));
+
+            if ($mailbox120Pos !== -1) {
+                $nextPos = Pos::fromMailbox120($mailbox120Pos);
+                $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::WHITE, $mailbox120Pos, $startPos, $nextPos));
+            }
+
+            # CAPTURE UPPER RIGHT
+            $mailbox120Pos = $this->mailbox120Pos($startPos, (-9));
+
+            if ($mailbox120Pos !== -1) {
+                $nextPos = Pos::fromMailbox120($mailbox120Pos);
+                $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::WHITE, $mailbox120Pos, $startPos, $nextPos));
+            }
 
             return $moves;
         }
 
+        # BLACK PAWN
+
         # LOWER SQUARE
-        $mailbox120Pos = $this->getMailbox120Pos($startPos, 10);
+        $mailbox120Pos = $this->mailbox120Pos($startPos, 10);
         $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
         // If the pawn has arrived at the last rank, it must be promoted
@@ -426,7 +460,7 @@ final class Board
 
         # SECOND LOWER SQUARE (if the pawn has not moved yet)
         if (!$currentPiece->hasMoved()) {
-            $mailbox120Pos = $this->getMailbox120Pos($startPos, 20);
+            $mailbox120Pos = $this->mailbox120Pos($startPos, 20);
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
             if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
@@ -434,18 +468,54 @@ final class Board
             }
         }
 
-        // TODO Implement captures
+        # CAPTURE LOWER LEFT
+        $mailbox120Pos = $this->mailbox120Pos($startPos, 9);
+
+        if ($mailbox120Pos !== -1) {
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+            $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::BLACK, $mailbox120Pos, $startPos, $nextPos));
+        }
+
+        # CAPTURE LOWER RIGHT
+
+        $mailbox120Pos = $this->mailbox120Pos($startPos, 11);
+
+        if ($mailbox120Pos !== -1) {
+            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+            $moves[] = array_merge($moves, $this->pawnCapturesMoves(Color::BLACK, $mailbox120Pos, $startPos, $nextPos));
+        }
 
         return $moves;
     }
 
     /**
+     * @param Color $currentColor
+     * @param int $mailbox120Pos
      * @param Pos $startPos
-     * @param int $delta
-     * @return int
+     * @param Pos $nextPos
+     * @return array<Move>
      */
-    private function getMailbox120Pos(Pos $startPos, int $delta): int
+    private function pawnCapturesMoves(Color $currentColor, int $mailbox120Pos, Pos $startPos, Pos $nextPos): array
     {
-        return self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + $delta];
+        $moves = [];
+
+        if (
+            ($this->getPieceAt($nextPos) !== null && $this->getPieceAt($nextPos)->color()->is($currentColor->opponent())) ||
+            ($this->enPassant() !== null && $this->enPassant()->isAt($nextPos))
+        ) {
+            $lastRowCondition = $currentColor->is(Color::WHITE) ? $mailbox120Pos < 8 : $mailbox120Pos > 55;
+
+            // If the pawn has arrived at the last rank, it must be promoted
+            if ($lastRowCondition) {
+                $moves[] = Move::new($startPos, $nextPos, PieceType::QUEEN);
+                $moves[] = Move::new($startPos, $nextPos, PieceType::ROOK);
+                $moves[] = Move::new($startPos, $nextPos, PieceType::BISHOP);
+                $moves[] = Move::new($startPos, $nextPos, PieceType::KNIGHT);
+            } else {
+                $moves[] = Move::new($startPos, $nextPos);
+            }
+        }
+
+        return $moves;
     }
 }
