@@ -651,19 +651,24 @@ final class Board
             $this->setPieceAt($nextPos, $current->promoteTo($move->promotion()));
         }
 
+        # SET EN PASSANT CANDIDATE TO NULL IF NO EN PASSANT MOVE
+
         if (!$enPassant) {
             $this->setEnPassantCandidate(null);
         }
 
-        $this->changeTrait();
+        # CHECK IF THE KING IS IN CHECK
 
-        // TODO: Add history
-        // TODO: Check if the king is in check
-
-        if ($this->checkOn($this->currentColor())) {
+        if ($this->checkOn($playingPiece->color())) {
             // TODO undo move
             return false;
         }
+
+        # NEXT TUR
+
+        $this->changeTrait();
+
+        // TODO: Add history
 
         return true;
     }
@@ -677,7 +682,7 @@ final class Board
     {
         $kingPos = array_filter(
             $this->squareCases(),
-            fn($piece) => $piece instanceof King && $piece->color()->is($color)
+            fn(Piece $piece) => $piece instanceof King && $piece->color()->is($color)
         )[0]->position();
         return $this->isAttackedAt($kingPos, $color->opponent());
     }
