@@ -45,11 +45,6 @@ final class Queen implements Piece
         return $this->hasMoved;
     }
 
-    public function isInstanceOf(PieceType $pieceType): bool
-    {
-        return $this instanceof $pieceType->value;
-    }
-
     public function isAttacked(): bool
     {
         return $this->isAttacked;

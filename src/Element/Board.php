@@ -134,7 +134,6 @@ final class Board
      */
     public function isAttackedAt(Pos $pos, Color $opponent): bool
     {
-
         $movesList = $this->movesListOf($opponent);
 
         foreach ($movesList as $move) {
@@ -209,7 +208,7 @@ final class Board
         $movesDeltas = array_merge(Rules::ROOK_MOVES, Rules::BISHOP_MOVES);
         $currentPiece = $this->getPieceAt($startPos);
 
-        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::KING)) {
+        if (!$currentPiece instanceof King) {
             $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
             throw new Exception('Invalid piece type for king moves. detected: ' . $entity);
         }
@@ -262,7 +261,7 @@ final class Board
         $movesDeltas = Rules::ROOK_MOVES;
         $currentPiece = $this->getPieceAt($startPos);
 
-        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::ROOK)) {
+        if (!$currentPiece instanceof Rook) {
             $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
             throw new Exception('Invalid piece type for rook moves. detected: ' . $entity);
         }
@@ -283,7 +282,7 @@ final class Board
         $movesDeltas = Rules::KNIGHT_MOVES;
         $currentPiece = $this->getPieceAt($startPos);
 
-        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::KNIGHT)) {
+        if (!$currentPiece instanceof Knight) {
             $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
             throw new Exception('Invalid piece type for knight moves. detected: ' . $entity);
         }
@@ -319,7 +318,7 @@ final class Board
         $movesDeltas = Rules::BISHOP_MOVES;
         $currentPiece = $this->getPieceAt($startPos);
 
-        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::BISHOP)) {
+        if (!$currentPiece instanceof Bishop) {
             $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
             throw new Exception('Invalid piece type for bishop moves. detected: ' . $entity);
         }
@@ -370,7 +369,7 @@ final class Board
     {
         $currentPiece = $this->getPieceAt($startPos);
 
-        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::QUEEN)) {
+        if (!$currentPiece instanceof Queen) {
             $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
             throw new Exception('Invalid piece type for queen moves. detected: ' . $entity);
         }
@@ -393,7 +392,7 @@ final class Board
 
         $currentPiece = $this->getPieceAt($startPos);
 
-        if ($currentPiece === null || !$currentPiece->isInstanceOf(PieceType::PAWN)) {
+        if (!$currentPiece instanceof Pawn) {
             $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
             throw new Exception('Invalid piece type for pawn moves. detected: ' . $entity);
         }
@@ -507,7 +506,6 @@ final class Board
         }
 
         # CAPTURE LOWER RIGHT
-
         $mailbox120Pos = $this->mailbox120Pos($startPos, 11);
 
         if ($mailbox120Pos !== -1) {

@@ -3,7 +3,13 @@
 namespace App\Service;
 
 use App\Element\Meta\PieceType;
+use App\Element\Piece\Bishop;
+use App\Element\Piece\King;
+use App\Element\Piece\Knight;
+use App\Element\Piece\Pawn;
 use App\Element\Piece\Piece;
+use App\Element\Piece\Queen;
+use App\Element\Piece\Rook;
 
 enum Icon: string
 {
@@ -19,12 +25,12 @@ enum Icon: string
     {
         return match (true) {
             $piece === null => self::EMPTY,
-            $piece->isInstanceOf(PieceType::PAWN) => self::PAWN,
-            $piece->isInstanceOf(PieceType::KNIGHT) => self::KNIGHT,
-            $piece->isInstanceOf(PieceType::BISHOP) => self::BISHOP,
-            $piece->isInstanceOf(PieceType::ROOK) => self::ROOK,
-            $piece->isInstanceOf(PieceType::QUEEN) => self::QUEEN,
-            $piece->isInstanceOf(PieceType::KING) => self::KING,
+            $piece instanceof Pawn => self::PAWN,
+            $piece instanceof Knight => self::KNIGHT,
+            $piece instanceof Bishop => self::BISHOP,
+            $piece instanceof Rook => self::ROOK,
+            $piece instanceof Queen => self::QUEEN,
+            $piece instanceof King => self::KING,
         };
     }
 }

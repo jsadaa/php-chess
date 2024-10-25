@@ -15,7 +15,6 @@ interface Piece
     public function color(): Color;
     public function value(): int;
     public function hasMoved(): bool;
-    public function isInstanceOf(PieceType $pieceType): bool;
     public function isAttacked(): bool;
     public function attack(): void;
 }

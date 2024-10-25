@@ -6,6 +6,7 @@ use App\Element\Board;
 use App\Element\Meta\Color;
 use App\Element\Meta\PieceType;
 use App\Element\Meta\Pos;
+use App\Element\Piece\Rook;
 use Exception;
 
 final class Rules
@@ -37,8 +38,7 @@ final class Rules
             $kingSideRook = $board->getPieceAt($kingSideRookPos);
 
             if (
-                $kingSideRook !== null &&
-                $kingSideRook->isInstanceOf(PieceType::ROOK) &&
+                $kingSideRook instanceof Rook &&
                 !$kingSideRook->hasMoved()
             ) {
 
@@ -59,8 +59,7 @@ final class Rules
         $queenSideRook = $board->getPieceAt($queenSideRookPos);
 
         if (
-            $queenSideRook !== null &&
-            $queenSideRook->isInstanceOf(PieceType::ROOK) &&
+            $queenSideRook instanceof Rook &&
             !$queenSideRook->hasMoved()
         ) {
 
