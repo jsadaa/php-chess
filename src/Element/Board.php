@@ -198,7 +198,6 @@ final class Board
 
         foreach ($movesDeltas as $delta) {
             $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
-
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -271,7 +270,6 @@ final class Board
 
         foreach ($movesDeltas as $delta) {
             $mailbox120Pos = $this->getMailbox120Pos($startPos, $delta);
-
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -323,7 +321,6 @@ final class Board
 
         for ($index = 0, $factor = 1; $index < $count; $index++, $factor++) {
             $mailbox120Pos = $this->getMailbox120Pos($startPos, ($index * $factor));
-
             if ($mailbox120Pos === -1) {
                 continue;
             }
@@ -381,7 +378,6 @@ final class Board
         if ($currentPiece->color()->is(Color::WHITE)) {
             # UPPER SQUARE
             $mailbox120Pos = $this->getMailbox120Pos($startPos, (-10));
-
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
             // If the pawn has arrived at the last rank, it must be promoted
@@ -414,7 +410,6 @@ final class Board
 
         # LOWER SQUARE
         $mailbox120Pos = $this->getMailbox120Pos($startPos, 10);
-
         $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
         // If the pawn has arrived at the last rank, it must be promoted
@@ -432,7 +427,6 @@ final class Board
         # SECOND LOWER SQUARE (if the pawn has not moved yet)
         if (!$currentPiece->hasMoved()) {
             $mailbox120Pos = $this->getMailbox120Pos($startPos, 20);
-
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
             if ($mailbox120Pos !== - 1 && !$this->isOccupiedAt($nextPos)) {
@@ -447,10 +441,10 @@ final class Board
 
     /**
      * @param Pos $startPos
-     * @param mixed $delta
-     * @return int|mixed
+     * @param int $delta
+     * @return int
      */
-    private function getMailbox120Pos(Pos $startPos, mixed $delta): mixed
+    private function getMailbox120Pos(Pos $startPos, int $delta): int
     {
         return self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + $delta];
     }
