@@ -179,7 +179,7 @@ final class Board
      */
     private function getMailbox120Pos(Pos $startPos, int $delta): int
     {
-        return self::MAILBOX120[self::MAILBOX64[$startPos->toMailbox64()] + $delta];
+        return self::MAILBOX120[self::MAILBOX64[$startPos->value] + $delta];
     }
 
     // Moves generation
@@ -198,12 +198,12 @@ final class Board
             }
 
             $pieceMoves = match (true) {
-                $piece instanceof Pawn => $this->pawnMoves($piece->position()),
-                $piece instanceof Rook => $this->rookMoves($piece->position()),
-                $piece instanceof Knight => $this->knightMoves($piece->position()),
-                $piece instanceof Bishop => $this->bishopMoves($piece->position()),
-                $piece instanceof Queen => $this->queenMoves($piece->position()),
-                $piece instanceof King => $this->kingMoves($piece->position()),
+                $piece instanceof Pawn => $this->pawnMoves($piece),
+                $piece instanceof Rook => $this->rookMoves($piece),
+                $piece instanceof Knight => $this->knightMoves($piece),
+                $piece instanceof Bishop => $this->bishopMoves($piece),
+                $piece instanceof Queen => $this->queenMoves($piece),
+                $piece instanceof King => $this->kingMoves($piece),
                 default => [],
             };
 
@@ -217,18 +217,13 @@ final class Board
      * @return array<Move>
      * @throws Exception
      */
-    private function kingMoves(Pos $startPos): array
+    private function kingMoves(King $piece): array
     {
         /** @var Move[] $moves */
         $moves = [];
 
         $movesDeltas = array_merge(Rules::ROOK_MOVES, Rules::BISHOP_MOVES);
-        $currentPiece = $this->getPieceAt($startPos);
-
-        if (!$currentPiece instanceof King) {
-            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
-            throw new Exception('Invalid piece type for king moves. detected: ' . $entity);
-        }
+        $startPos = $piece->position();
 
         $currentColor = $this->currentColor();
         $opponentColor = $currentColor->opponent();
@@ -248,7 +243,7 @@ final class Board
             }
         }
 
-        if ($currentPiece->isAttacked() || $currentPiece->hasAlreadyMoved()) {
+        if ($piece->isAttacked() || $piece->hasAlreadyMoved()) {
             return $moves;
         }
 
@@ -270,36 +265,22 @@ final class Board
      * @return array<Move>
      * @throws Exception
      */
-    private function rookMoves(Pos $startPos): array
+    private function rookMoves(Queen|Rook $piece): array
     {
-        $movesDeltas = Rules::ROOK_MOVES;
-        $currentPiece = $this->getPieceAt($startPos);
-
-        if (!$currentPiece instanceof Rook) {
-            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
-            throw new Exception('Invalid piece type for rook moves. detected: ' . $entity);
-        }
-
-        return $this->rectilinearMoves($movesDeltas, $startPos);
+        return $this->rectilinearMoves(Rules::ROOK_MOVES, $piece);
     }
 
     /**
-     * @param Pos $startPos
+     * @param Knight $piece
      * @return array<Move>
-     * @throws Exception
      */
-    private function knightMoves(Pos $startPos): array
+    private function knightMoves(Knight $piece): array
     {
         /** @var Move[] $moves */
         $moves = [];
 
         $movesDeltas = Rules::KNIGHT_MOVES;
-        $currentPiece = $this->getPieceAt($startPos);
-
-        if (!$currentPiece instanceof Knight) {
-            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
-            throw new Exception('Invalid piece type for knight moves. detected: ' . $entity);
-        }
+        $startPos = $piece->position();
 
         $currentColor = $this->currentColor();
         $opponentColor = $currentColor->opponent();
@@ -321,34 +302,26 @@ final class Board
     }
 
     /**
-     * @param Pos $startPos
+     * @param Bishop|Queen $piece
      * @return array<Move>
-     * @throws Exception
      */
-    private function bishopMoves(Pos $startPos): array {
-        $movesDeltas = Rules::BISHOP_MOVES;
-        $currentPiece = $this->getPieceAt($startPos);
-
-        if (!$currentPiece instanceof Bishop) {
-            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
-            throw new Exception('Invalid piece type for bishop moves. detected: ' . $entity);
-        }
-
-        return $this->rectilinearMoves($movesDeltas, $startPos);
+    private function bishopMoves(Bishop|Queen $piece): array {
+        return $this->rectilinearMoves(Rules::BISHOP_MOVES, $piece);
     }
 
     /**
      * @param array $movesDeltas
-     * @param Pos $startPos
+     * @param Piece $piece
      * @return array
      */
-    private function rectilinearMoves(array $movesDeltas, Pos $startPos): array
+    private function rectilinearMoves(array $movesDeltas, Piece $piece): array
     {
         /** @var Move[] $moves */
         $moves = [];
 
         $currentColor = $this->currentColor();
         $opponentColor = $currentColor->opponent();
+        $startPos = $piece->position();
 
         $count = count($movesDeltas);
 
@@ -369,45 +342,32 @@ final class Board
     }
 
     /**
-     * @param Pos $startPos
+     * @param Queen $piece
      * @return array<Move>
      * @throws Exception
      */
-    private function queenMoves(Pos $startPos): array
+    private function queenMoves(Queen $piece): array
     {
-        $currentPiece = $this->getPieceAt($startPos);
-
-        if (!$currentPiece instanceof Queen) {
-            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
-            throw new Exception('Invalid piece type for queen moves. detected: ' . $entity);
-        }
-
         return array_merge(
-            $this->rookMoves($startPos),
-            $this->bishopMoves($startPos)
+            $this->rookMoves($piece),
+            $this->bishopMoves($piece)
         );
     }
 
     /**
-     * @param Pos $startPos
+     * @param Pawn $piece
      * @return array<Move>
      * @throws Exception
      */
-    private function pawnMoves(Pos $startPos): array
+    private function pawnMoves(Pawn $piece): array
     {
         /** @var Move[] $moves */
         $moves = [];
-
-        $currentPiece = $this->getPieceAt($startPos);
-
-        if (!$currentPiece instanceof Pawn) {
-            $entity = $currentPiece === null ? 'empty' : $currentPiece::class;
-            throw new Exception('Invalid piece type for pawn moves. detected: ' . $entity);
-        }
+        $startPos = $piece->position();
 
         # WHITE PAWN
 
-        if ($currentPiece->color()->is(Color::WHITE)) {
+        if ($piece->color()->is(Color::WHITE)) {
             # UPPER SQUARE
             $mailbox120Pos = $this->getMailbox120Pos($startPos, (-10));
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
@@ -425,7 +385,7 @@ final class Board
             }
 
             # SECOND UPPER SQUARE (if the pawn has not moved yet)
-            if (!$currentPiece->hasAlreadyMoved()) {
+            if (!$piece->hasAlreadyMoved()) {
                 $mailbox120Pos = $this->getMailbox120Pos($startPos, (-20));
 
                 $nextPos = Pos::fromMailbox120($mailbox120Pos);
@@ -487,7 +447,7 @@ final class Board
         }
 
         # SECOND LOWER SQUARE (if the pawn has not moved yet)
-        if (!$currentPiece->hasAlreadyMoved()) {
+        if (!$piece->hasAlreadyMoved()) {
             $mailbox120Pos = $this->getMailbox120Pos($startPos, 20);
             $nextPos = Pos::fromMailbox120($mailbox120Pos);
 
@@ -531,7 +491,6 @@ final class Board
 
     /**
      * @param Color $currentColor
-     * @param int $mailbox120Pos
      * @param Pos $startPos
      * @param Pos $nextPos
      * @return array<Move>
