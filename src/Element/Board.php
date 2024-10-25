@@ -664,7 +664,7 @@ final class Board
             return false;
         }
 
-        # NEXT TUR
+        # NEXT TURN
 
         $this->changeTrait();
 
