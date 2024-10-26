@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Game\Element;
 
+use App\Exception\IllegalMove;
 use App\Game\Element\Meta\Color;
 use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;
@@ -133,9 +134,6 @@ final class Board
         return $this->currentSide;
     }
 
-    /**
-     * @throws Exception
-     */
     public function isAttackedAt(Pos $pos, Color $opponent): bool
     {
         $movesList = $this->movesListOf($opponent, true);
@@ -186,8 +184,8 @@ final class Board
 
     // Moves generation
 
-    /** @return array<Move>
-     * @throws Exception
+    /**
+     * @return array<Move>
      */
     public function movesListOf(?Color $color, bool $includeIllegalMoves = false): array
     {
@@ -219,7 +217,6 @@ final class Board
 
     /**
      * @return array<Move>
-     * @throws Exception
      */
     private function kingMoves(King $piece): array
     {
@@ -240,7 +237,7 @@ final class Board
                 continue;
             }
 
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+            $nextPos = Pos::fromIndex($mailbox120Pos);
 
             if (!$this->isOccupiedAt($nextPos) || $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
@@ -267,7 +264,6 @@ final class Board
 
     /**
      * @return array<Move>
-     * @throws Exception
      */
     private function rookMoves(Queen|Rook $piece): array
     {
@@ -295,7 +291,7 @@ final class Board
                 continue;
             }
 
-            $nextPos = Pos::fromMailbox120($mailbox120Pos);
+            $nextPos = Pos::fromIndex($mailbox120Pos);
 
             if (!$this->isOccupiedAt($nextPos) || $this->getPieceAt($nextPos)->color()->is($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
@@ -334,7 +330,7 @@ final class Board
                     break;
                 }
 
-                $nextPos = Pos::fromMailbox120($mailbox120Pos);
+                $nextPos = Pos::fromIndex($mailbox120Pos);
 
                 if ($this->isOccupiedAt($nextPos)) {
                     if ($this->getPieceAt($nextPos)->color()->is($opponentColor)) {
@@ -355,7 +351,6 @@ final class Board
     /**
      * @param Queen $piece
      * @return array<Move>
-     * @throws Exception
      */
     private function queenMoves(Queen $piece): array
     {
@@ -368,7 +363,6 @@ final class Board
     /**
      * @param Pawn $piece
      * @return array<Move>
-     * @throws Exception
      */
     private function pawnMoves(Pawn $piece): array
     {
@@ -381,7 +375,7 @@ final class Board
         $nextPos = $startPos->add($direction);
 
         if (!$this->isOccupiedAt($nextPos)) {
-            if ($nextPos->isPromotionRow($color)) {
+            if ($nextPos->isOnPromotionRow($color)) {
                 $moves = array_merge($moves, $this->generatePawnPromotions($startPos, $nextPos));
             } else {
                 $moves[] = Move::new($startPos, $nextPos);
@@ -394,14 +388,14 @@ final class Board
             }
         }
 
-        // Captures
+        /** @var Pos[] $captures */
         $captures = [
             $startPos->add($direction - 1),
             $startPos->add($direction + 1),
         ];
 
         foreach ($captures as $nextPos) {
-            if ($nextPos->isPromotionRow($color)) {
+            if ($nextPos->isOnPromotionRow($color)) {
                 $moves = array_merge($moves, $this->generatePawnPromotions($startPos, $nextPos));
             } elseif ($this->isOccupiedAt($nextPos) && $this->getPieceAt($nextPos)->color()->is($color->opponent())) {
                 $moves[] = Move::new($startPos, $nextPos);
@@ -435,11 +429,11 @@ final class Board
         $boardState = clone $this;
 
         if (!$this->isOccupiedAt($startPos)) {
-            throw new Exception('No piece at start position');
+            throw new IllegalMove('Illegal move: no piece at start position');
         }
 
         $playingPiece = $this->getPieceAt($startPos);
-        $takenPiece = $this->getPieceAt($nextPos);
+        //$takenPiece = $this->getPieceAt($nextPos);
 
         if (!$playingPiece->hasAlreadyMoved()) {
             $playingPiece->firstMove();
@@ -456,11 +450,11 @@ final class Board
 
             if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
                 $opponentPawnPos = $nextPos->add(-$direction);
-                $takenPiece = $this->getPieceAt($opponentPawnPos);
+                //$takenPiece = $this->getPieceAt($opponentPawnPos);
                 $this->setPieceAt($opponentPawnPos, null);
             }
 
-            if ($startPos->isStartingPosition($color) && $nextPos->isAt($startPos->add(2 * $direction))) {
+            if ($startPos->isPawnStartingPos($color) && $nextPos->isAt($startPos->add(2 * $direction))) {
                 $this->setEnPassantCandidate($startPos->add($direction));
             } else {
                 $this->setEnPassantCandidate(null);
@@ -472,25 +466,37 @@ final class Board
         # KING CASTLING RULES
 
         if ($playingPiece instanceof King) {
-            if ($playingPiece->color()->is(Color::WHITE) && $nextPos->isWhiteKingCastlingQueenSide()) {
+            if (
+                $playingPiece->color()->is(Color::WHITE) &&
+                $nextPos->isCastlingTargetPos(Color::WHITE, CastleSide::QUEEN_SIDE)
+            ) {
                 $rook = $this->getPieceAt(Pos::A1);
                 $this->setPieceAt(Pos::D1, $rook);
                 $this->setPieceAt(Pos::A1, null);
             }
 
-            if ($playingPiece->color()->is(Color::WHITE) && $nextPos->isWhiteKingCastlingKingSide()) {
+            if (
+                $playingPiece->color()->is(Color::WHITE) &&
+                $nextPos->isCastlingTargetPos(Color::WHITE, CastleSide::KING_SIDE)
+            ) {
                 $rook = $this->getPieceAt(Pos::H1);
                 $this->setPieceAt(Pos::F1, $rook);
                 $this->setPieceAt(Pos::H1, null);
             }
 
-            if ($playingPiece->color()->is(Color::BLACK) && $nextPos->isBlackKingCastlingQueenSide()) {
+            if (
+                $playingPiece->color()->is(Color::BLACK) &&
+                $nextPos->isCastlingTargetPos(Color::BLACK, CastleSide::QUEEN_SIDE)
+            ) {
                 $rook = $this->getPieceAt(Pos::A8);
                 $this->setPieceAt(Pos::D8, $rook);
                 $this->setPieceAt(Pos::A8, null);
             }
 
-            if ($playingPiece->color()->is(Color::BLACK) && $nextPos->isBlackKingCastlingKingSide()) {
+            if (
+                $playingPiece->color()->is(Color::BLACK) &&
+                $nextPos->isCastlingTargetPos(Color::BLACK, CastleSide::KING_SIDE)
+            ) {
                 $rook = $this->getPieceAt(Pos::H8);
                 $this->setPieceAt(Pos::F8, $rook);
                 $this->setPieceAt(Pos::H8, null);
@@ -505,7 +511,7 @@ final class Board
 
         # CHECK IF THE KING IS IN CHECK
 
-        if ($this->checkOn($playingPiece->color())) {
+        if ($this->kingIsInCheck($playingPiece->color())) {
             $this->undoMove($boardState);
             return false;
         }
@@ -531,14 +537,14 @@ final class Board
     /**
      * @throws Exception
      */
-    private function checkOn(Color $color): bool
+    private function kingIsInCheck(Color $color): bool
     {
-        $kingPos = array_filter(
+        $king = array_filter(
             $this->squareCases(),
             fn(Piece|null $piece) => $piece instanceof King && $piece->color()->is($color)
         );
 
-        $kingPos = array_values($kingPos)[0]->position();
+        $kingPos = array_values($king)[0]->position();
 
         return $this->isAttackedAt($kingPos, $color->opponent());
     }
