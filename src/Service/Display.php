@@ -14,6 +14,7 @@ final readonly class Display
 
         self::setConsoleColorToGreen();
         Display::lettersRow();
+        Display::hSeparator();
 
         for ($i = 0; $i < $squaresCount; $i++) {
             $piece = $board->squareCases()[$i];
@@ -22,13 +23,13 @@ final readonly class Display
                 Display::rowNumber($i);
             }
 
-            Display::separator();
+            Display::vSeparator();
             Display::piece($piece);
 
             if (in_array($i, [7, 15, 23, 31, 39, 47, 55, 63])) {
-                Display::separator();
+                Display::vSeparator();
                 Display::rowNumber($i - 7);
-                echo PHP_EOL;
+                Display::hSeparator();
             }
         }
 
@@ -51,9 +52,19 @@ final readonly class Display
         echo 8 - ($i / 8) . " ";
     }
 
-    private static function separator(): void
+    private static function vSeparator(): void
     {
         echo "| ";
+    }
+
+    private static function hSeparator(): void
+    {
+        echo PHP_EOL;
+        echo "  ";
+        for ($j = 0; $j < 8; $j++) {
+            echo "----";
+        }
+        echo PHP_EOL;
     }
 
     private static function setConsoleColorToGreen(): void
