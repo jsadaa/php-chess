@@ -2,6 +2,7 @@
 
 namespace App\Engine;
 
+use App\Exception\IllegalMove;
 use App\Game\Element\Board;
 use App\Game\Element\Meta\Pos;
 use App\Game\Rules\Move;
@@ -27,42 +28,28 @@ final class Engine
         return $this->board;
     }
 
+    /**
+     * @throws \Exception
+     */
     public function userMove(string $arg): Board
     {
         // TODO check endgame
 
-        try {
-            $cmdMove = $this->extractCommand($arg);
-        } catch (\InvalidArgumentException $e) {
-            echo 'Error: ' . $e->getMessage() . PHP_EOL;
-            exit(1);
-        }
+        $cmdMove = $this->extractCommand($arg);
 
         // TODO Check promotion case
 
-        try {
-            $possibleMoves = $this->board->movesListOf($this->board->currentColor());
-        } catch (\Exception $e) {
-            echo 'Error: ' . $e->getMessage() . PHP_EOL;
-            exit(1);
-        }
-
+        $possibleMoves = $this->board->movesListOf($this->board->currentColor());
         $search = array_filter(
             $possibleMoves,
             fn(Move $move) => $move->isSameAs($cmdMove)
         );
 
         if (empty($search)) {
-            echo 'Error: Illegal move ' . $arg . PHP_EOL;
-            exit(1);
+            throw new IllegalMove('Illegal move : ' . $arg);
         }
 
-        try {
-            $this->board()->applyMove($cmdMove);
-        } catch (\Exception $e) {
-            echo 'Error: ' . $e->getMessage() . PHP_EOL;
-            exit(1);
-        }
+        $this->board()->applyMove($cmdMove);
 
         return $this->board();
     }
