@@ -15,9 +15,9 @@ use App\Game\Element\Piece\Pawn;
 use App\Game\Element\Piece\Piece;
 use App\Game\Element\Piece\Queen;
 use App\Game\Element\Piece\Rook;
+use App\Game\Move;
 use App\Game\Rules\CastleSide;
-use App\Game\Rules\Move;
-use App\Game\Rules\Reference;
+use App\Game\Rules\MoveReference;
 use Exception;
 
 final class Board
@@ -90,7 +90,7 @@ final class Board
             Pawn::new(Color::WHITE, Pos::B2),
             Pawn::new(Color::WHITE, Pos::C2),
             Pawn::new(Color::WHITE, Pos::D2),
-            Pawn::new(Color::WHITE, Pos::E2),
+            null,
             Pawn::new(Color::WHITE, Pos::F2),
             Pawn::new(Color::WHITE, Pos::G2),
             Pawn::new(Color::WHITE, Pos::H2),
@@ -136,7 +136,7 @@ final class Board
 
     public function isAttackedAt(Pos $pos, Color $opponent): bool
     {
-        $movesList = $this->movesListOf($opponent, true);
+        $movesList = $this->movesListOf($opponent, false);
 
         foreach ($movesList as $move) {
             if ($move->to()->isAt($pos)) {
@@ -187,7 +187,7 @@ final class Board
     /**
      * @return array<Move>
      */
-    public function movesListOf(?Color $color, bool $includeIllegalMoves = false): array
+    public function movesListOf(?Color $color, bool $checkCastling = true): array
     {
         $color = $color === null ? $this->currentColor() : $color;
         $moves = [];
@@ -203,14 +203,12 @@ final class Board
                 $piece instanceof Knight => $this->knightMoves($piece),
                 $piece instanceof Bishop => $this->bishopMoves($piece),
                 $piece instanceof Queen => $this->queenMoves($piece),
-                $piece instanceof King => $this->kingMoves($piece),
+                $piece instanceof King => $this->kingMoves($piece, $checkCastling),
                 default => [],
             };
 
             $moves = array_merge($moves, $pieceMoves);
         }
-
-        // TODO: Filter illegal moves
 
         return $moves;
     }
@@ -218,13 +216,13 @@ final class Board
     /**
      * @return array<Move>
      */
-    private function kingMoves(King $piece): array
+    private function kingMoves(King $king, bool $checkCastling): array
     {
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = array_merge(Reference::ROOK_MOVES, Reference::BISHOP_MOVES);
-        $startPos = $piece->position();
+        $movesDeltas = array_merge(MoveReference::ROOK, MoveReference::BISHOP);
+        $startPos = $king->position();
 
         $currentColor = $this->currentColor();
         $opponentColor = $currentColor->opponent();
@@ -244,18 +242,18 @@ final class Board
             }
         }
 
-        if ($piece->isAttacked() || $piece->hasAlreadyMoved()) {
+        if ($king->hasAlreadyMoved() || !$checkCastling) {
             return $moves;
         }
 
         // Castling
 
-        if (Reference::kingCanCastle($this, $currentColor, $startPos, CastleSide::KING_SIDE)) {
+        if ($this->kingCanCastle($currentColor, $startPos, CastleSide::KING_SIDE)) {
             $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::G1 : Pos::G8);
         }
 
 
-        if (Reference::kingCanCastle($this, $currentColor, $startPos, CastleSide::QUEEN_SIDE)) {
+        if ($this->kingCanCastle($currentColor, $startPos, CastleSide::QUEEN_SIDE)) {
             $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8);
         }
 
@@ -267,20 +265,20 @@ final class Board
      */
     private function rookMoves(Queen|Rook $piece): array
     {
-        return $this->rectilinearMoves(Reference::ROOK_MOVES, $piece);
+        return $this->rectilinearMoves(MoveReference::ROOK, $piece);
     }
 
     /**
-     * @param Knight $piece
+     * @param Knight $knight
      * @return array<Move>
      */
-    private function knightMoves(Knight $piece): array
+    private function knightMoves(Knight $knight): array
     {
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = Reference::KNIGHT_MOVES;
-        $startPos = $piece->position();
+        $movesDeltas = MoveReference::KNIGHT;
+        $startPos = $knight->position();
 
         $currentColor = $this->currentColor();
         $opponentColor = $currentColor->opponent();
@@ -306,7 +304,7 @@ final class Board
      * @return array<Move>
      */
     private function bishopMoves(Bishop|Queen $piece): array {
-        return $this->rectilinearMoves(Reference::BISHOP_MOVES, $piece);
+        return $this->rectilinearMoves(MoveReference::BISHOP, $piece);
     }
 
     /**
@@ -323,8 +321,7 @@ final class Board
         $startPos = $piece->position();
 
         foreach ($movesDeltas as $delta) {
-            $factor = 1;
-            while (true) {
+            for ($factor = 1; $factor < 8; $factor++) {
                 $mailbox120Pos = $this->mailboxOf($startPos, $factor * $delta);
                 if ($mailbox120Pos === -1) {
                     break;
@@ -341,7 +338,6 @@ final class Board
                 }
 
                 $moves[] = Move::new($startPos, $nextPos);
-                $factor++;
             }
         }
 
@@ -547,5 +543,58 @@ final class Board
         $kingPos = array_values($king)[0]->position();
 
         return $this->isAttackedAt($kingPos, $color->opponent());
+    }
+
+    public function kingCanCastle(
+        Color $currentColor,
+        Pos $pos,
+        CastleSide $side
+    ): bool
+    {
+        $opponent = $currentColor->opponent();
+
+        if ($side->is(CastleSide::KING_SIDE)) {
+            $kingSideRookPos = $currentColor->is(Color::WHITE) ? Pos::H1 : Pos::H8;
+            $kingSideRook = $this->getPieceAt($kingSideRookPos);
+
+            if (
+                $kingSideRook instanceof Rook &&
+                !$kingSideRook->hasAlreadyMoved()
+            ) {
+
+                $kingSidePathF = $currentColor->is(Color::WHITE) ? Pos::F1 : Pos::F8;
+                $kingSidePathG = $currentColor->is(Color::WHITE) ? Pos::G1 : Pos::G8;
+
+                return !$this->isOccupiedAt($kingSidePathF) &&
+                    !$this->isAttackedAt($kingSidePathF, $opponent) &&
+                    !$this->isOccupiedAt($kingSidePathG) &&
+                    !$this->isAttackedAt($kingSidePathG, $opponent) &&
+                    !$this->isAttackedAt($pos, $opponent);
+            }
+
+            return false;
+        }
+
+        $queenSideRookPos = $currentColor->is(Color::WHITE) ? Pos::A1 : Pos::A8;
+        $queenSideRook = $this->getPieceAt($queenSideRookPos);
+
+        if (
+            $queenSideRook instanceof Rook &&
+            !$queenSideRook->hasAlreadyMoved()
+        ) {
+
+            $queenSidePathB = $currentColor->is(Color::WHITE) ? Pos::B1 : Pos::B8;
+            $queenSidePathC = $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8;
+            $queenSidePathD = $currentColor->is(Color::WHITE) ? Pos::D1 : Pos::D8;
+
+            return !$this->isOccupiedAt($queenSidePathB) &&
+                !$this->isOccupiedAt($queenSidePathC) &&
+                !$this->isAttackedAt($queenSidePathC, $opponent) &&
+                !$this->isOccupiedAt($queenSidePathD) &&
+                !$this->isAttackedAt($queenSidePathD, $opponent) &&
+                !$this->isAttackedAt($pos, $opponent);
+        }
+
+        return false;
     }
 }

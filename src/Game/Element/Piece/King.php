@@ -12,9 +12,8 @@ final class King implements Piece
     private function __construct(
         private readonly Color $color,
         private Pos $pos,
-        private readonly int   $value = 0,
+        private readonly int $value = 0,
         private bool $hasMoved = false,
-        private bool $isAttacked = false,
     )
     {
     }
@@ -47,16 +46,6 @@ final class King implements Piece
     public function hasAlreadyMoved(): bool
     {
         return $this->hasMoved;
-    }
-
-    public function isAttacked(): bool
-    {
-        return $this->isAttacked;
-    }
-
-    public function attack(): void
-    {
-        $this->isAttacked = true;
     }
 
     public function firstMove(): void

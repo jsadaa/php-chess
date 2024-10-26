@@ -8,11 +8,10 @@ use App\Game\Element\Meta\Pos;
 final class Knight implements Piece
 {
     private function __construct(
-        private Color $color,
-        private Pos   $pos,
-        private int   $value = 3,
-        private bool  $hasMoved = false,
-        private bool  $isAttacked = false,
+        private readonly Color $color,
+        private Pos $pos,
+        private readonly int $value = 3,
+        private bool $hasMoved = false,
     )
     {
     }
@@ -45,16 +44,6 @@ final class Knight implements Piece
     public function hasAlreadyMoved(): bool
     {
         return $this->hasMoved;
-    }
-
-    public function isAttacked(): bool
-    {
-        return $this->isAttacked;
-    }
-
-    public function attack(): void
-    {
-        $this->isAttacked = true;
     }
 
     public function firstMove(): void

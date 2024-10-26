@@ -14,7 +14,6 @@ final class Queen implements Piece
         private Pos $pos,
         private readonly int $value = 9,
         private bool $hasMoved = false,
-        private bool $isAttacked = false,
     )
     {
     }
@@ -47,16 +46,6 @@ final class Queen implements Piece
     public function hasAlreadyMoved(): bool
     {
         return $this->hasMoved;
-    }
-
-    public function isAttacked(): bool
-    {
-        return $this->isAttacked;
-    }
-
-    public function attack(): void
-    {
-        $this->isAttacked = true;
     }
 
     public function firstMove(): void

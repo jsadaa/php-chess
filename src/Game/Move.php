@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Game\Rules;
+namespace App\Game;
 
 use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;

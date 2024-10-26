@@ -5,7 +5,7 @@ namespace App\Engine;
 use App\Exception\IllegalMove;
 use App\Game\Element\Board;
 use App\Game\Element\Meta\Pos;
-use App\Game\Rules\Move;
+use App\Game\Move;
 
 final class Engine
 {

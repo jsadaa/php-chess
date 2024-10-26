@@ -16,6 +16,4 @@ interface Piece
     public function value(): int;
     public function hasAlreadyMoved(): bool;
     public function firstMove(): void;
-    public function isAttacked(): bool;
-    public function attack(): void;
 }
