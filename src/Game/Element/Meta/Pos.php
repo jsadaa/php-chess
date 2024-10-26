@@ -2,6 +2,8 @@
 
 namespace App\Game\Element\Meta;
 
+use App\Game\Rules\CastleSide;
+
 enum Pos : int
 {
     case A8 = 0;
@@ -74,7 +76,7 @@ enum Pos : int
         return $this->value === $c->value;
     }
 
-    public static function fromMailbox120(int $value): Pos
+    public static function fromIndex(int $value): Pos
     {
         return match ($value) {
             0 => self::A8,
@@ -227,46 +229,28 @@ enum Pos : int
         };
     }
 
-    public function isWhiteKingCastlingKingSide(): bool
+    public function isCastlingTargetPos(Color $color, CastleSide $side): bool
     {
-        return match ($this) {
-            self::G1 => true,
-            default => false,
+        return match ($color) {
+            Color::WHITE => match ($side) {
+                CastleSide::KING_SIDE => $this->isAt(Pos::G1),
+                CastleSide::QUEEN_SIDE => $this->isAt(Pos::C1),
+            },
+            Color::BLACK => match ($side) {
+                CastleSide::KING_SIDE => $this->isAt(Pos::G8),
+                CastleSide::QUEEN_SIDE => $this->isAt(Pos::C8),
+            },
         };
     }
 
-    public function isWhiteKingCastlingQueenSide(): bool
-    {
-        return match ($this) {
-            self::C1 => true,
-            default => false,
-        };
-    }
-
-    public function isBlackKingCastlingKingSide(): bool
-    {
-        return match ($this) {
-            self::G8 => true,
-            default => false,
-        };
-    }
-
-    public function isBlackKingCastlingQueenSide(): bool
-    {
-        return match ($this) {
-            self::C8 => true,
-            default => false,
-        };
-    }
-
-    public function isPromotionRow(Color $color): bool
+    public function isOnPromotionRow(Color $color): bool
     {
         return $color->is(Color::WHITE)
             ? $this->value >= Pos::A8->value && $this->value <= Pos::H8->value // Rangée 8
             : $this->value >= Pos::A1->value && $this->value <= Pos::H1->value; // Rangée 1
     }
 
-    public function isStartingPosition(Color $color): bool
+    public function isPawnStartingPos(Color $color): bool
     {
         return $color->is(Color::WHITE)
             ? $this->value >= Pos::A2->value && $this->value <= Pos::H2->value // Rangée 2
