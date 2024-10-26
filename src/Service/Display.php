@@ -2,7 +2,7 @@
 
 namespace App\Service;
 
-use App\Game\Element\Board;
+use App\Game\Board;
 use App\Game\Element\Meta\Color;
 use App\Game\Element\Piece\Piece;
 

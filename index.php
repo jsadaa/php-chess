@@ -6,7 +6,7 @@ require './vendor/autoload.php';
 
 use App\Engine\Engine;
 use App\Exception\IllegalMove;
-use App\Game\Element\Board;
+use App\Game\Board;
 use App\Service\Display;
 
 ini_set('memory_limit', '512M');

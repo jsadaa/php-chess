@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Game\Element;
+namespace App\Game;
 
 use App\Exception\IllegalMove;
 use App\Game\Element\Meta\Color;
@@ -15,7 +15,6 @@ use App\Game\Element\Piece\Pawn;
 use App\Game\Element\Piece\Piece;
 use App\Game\Element\Piece\Queen;
 use App\Game\Element\Piece\Rook;
-use App\Game\Move;
 use App\Game\Rules\CastleSide;
 use App\Game\Rules\MoveReference;
 use Exception;

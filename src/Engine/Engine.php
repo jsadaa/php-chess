@@ -3,7 +3,7 @@
 namespace App\Engine;
 
 use App\Exception\IllegalMove;
-use App\Game\Element\Board;
+use App\Game\Board;
 use App\Game\Element\Meta\Pos;
 use App\Game\Move;
 
