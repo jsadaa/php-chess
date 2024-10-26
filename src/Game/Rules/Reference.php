@@ -20,9 +20,6 @@ final class Reference
         -11, -9, 9, 11
     ];
 
-    /**
-     * @throws Exception
-     */
     public static function kingCanCastle(
         Board $board,
         Color $currentColor,
