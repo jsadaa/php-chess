@@ -89,7 +89,7 @@ final class Board
             Pawn::new(Color::WHITE, Pos::B2),
             Pawn::new(Color::WHITE, Pos::C2),
             Pawn::new(Color::WHITE, Pos::D2),
-            null,
+            Pawn::new(Color::WHITE, Pos::E2),
             Pawn::new(Color::WHITE, Pos::F2),
             Pawn::new(Color::WHITE, Pos::G2),
             Pawn::new(Color::WHITE, Pos::H2),
