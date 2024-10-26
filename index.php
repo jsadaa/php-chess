@@ -22,7 +22,8 @@ while (true) {
     echo 'Current player: ' . $engine->board()->currentColor()->name . PHP_EOL;
     $input = readline('Enter move: (e.g. e2e4) ');
     if ($input === 'exit') {
-        break;
+        echo 'Goodbye!' . PHP_EOL;
+        exit(0);
     }
 
     Display::clearScreen();
