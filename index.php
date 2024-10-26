@@ -9,8 +9,6 @@ use App\Exception\IllegalMove;
 use App\Game\Board;
 use App\Service\Display;
 
-ini_set('memory_limit', '512M');
-
 $engine = Engine::of(Board::new());
 $engine->start();
 
