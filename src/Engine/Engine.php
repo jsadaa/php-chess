@@ -49,7 +49,11 @@ final class Engine
             throw new IllegalMove('Illegal move : ' . $arg);
         }
 
-        $this->board()->applyMove($cmdMove);
+        $legal = $this->board()->applyMove($cmdMove);
+
+        if (!$legal) {
+            throw new IllegalMove('Illegal move : ' . $this->board()->currentColor()->name . ' king is in check');
+        }
 
         return $this->board();
     }
