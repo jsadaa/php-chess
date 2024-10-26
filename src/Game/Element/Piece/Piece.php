@@ -15,5 +15,5 @@ interface Piece
     public function color(): Color;
     public function value(): int;
     public function hasAlreadyMoved(): bool;
-    public function firstMove(): void;
+    public function firstMove(): Piece;
 }

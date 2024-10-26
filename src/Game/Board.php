@@ -52,6 +52,7 @@ final class Board
     private Color $currentSide = Color::WHITE;
     private ?Pos $enPassant = null;
     private int $ply = 0;
+    private ?Move $lastMove = null;
 
     private function __construct()
     {
@@ -161,6 +162,16 @@ final class Board
         $this->enPassant = $pos;
     }
 
+    public function setLastMove(Move $move): void
+    {
+        $this->lastMove = $move;
+    }
+
+    public function lastMove(): ?Move
+    {
+        return $this->lastMove;
+    }
+
     private function halfMove(): void
     {
         $this->ply++;
@@ -223,8 +234,8 @@ final class Board
         $movesDeltas = array_merge(MoveReference::ROOK, MoveReference::BISHOP);
         $startPos = $king->position();
 
-        $currentColor = $this->currentColor();
-        $opponentColor = $currentColor->opponent();
+        $color = $king->color();
+        $opponentColor = $color->opponent();
 
         // Regular moves
 
@@ -247,13 +258,13 @@ final class Board
 
         // Castling
 
-        if ($this->kingCanCastle($currentColor, $startPos, CastleSide::KING_SIDE)) {
-            $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::G1 : Pos::G8);
+        if ($this->kingCanCastle($color, $startPos, CastleSide::KING_SIDE)) {
+            $moves[] = Move::new($startPos, $color->is(Color::WHITE) ? Pos::G1 : Pos::G8);
         }
 
 
-        if ($this->kingCanCastle($currentColor, $startPos, CastleSide::QUEEN_SIDE)) {
-            $moves[] = Move::new($startPos, $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8);
+        if ($this->kingCanCastle($color, $startPos, CastleSide::QUEEN_SIDE)) {
+            $moves[] = Move::new($startPos, $color->is(Color::WHITE) ? Pos::C1 : Pos::C8);
         }
 
         return $moves;
@@ -279,8 +290,8 @@ final class Board
         $movesDeltas = MoveReference::KNIGHT;
         $startPos = $knight->position();
 
-        $currentColor = $this->currentColor();
-        $opponentColor = $currentColor->opponent();
+        $color = $knight->color();
+        $opponentColor = $color->opponent();
 
         foreach ($movesDeltas as $delta) {
             $mailbox120Pos = $this->mailboxOf($startPos, $delta);
@@ -315,8 +326,8 @@ final class Board
     {
         $moves = [];
 
-        $currentColor = $this->currentColor();
-        $opponentColor = $currentColor->opponent();
+        $color = $piece->color();
+        $opponentColor = $color->opponent();
         $startPos = $piece->position();
 
         foreach ($movesDeltas as $delta) {
@@ -377,8 +388,7 @@ final class Board
             }
 
             // TWO STEPS FORWARD
-            $nextPos = $nextPos->add($direction);
-            if (!$piece->hasAlreadyMoved() && !$this->isOccupiedAt($nextPos)) {
+            if (!$piece->hasAlreadyMoved() && !$this->isOccupiedAt($nextPos = $nextPos->add($direction))) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -417,7 +427,7 @@ final class Board
     /**
      * @throws Exception
      */
-    public function applyMove(Move $move): bool
+    public function applyMove(Move $move, bool $promote = false): bool
     {
         $startPos = $move->from();
         $nextPos = $move->to();
@@ -429,10 +439,6 @@ final class Board
 
         $playingPiece = $this->getPieceAt($startPos);
         //$takenPiece = $this->getPieceAt($nextPos);
-
-        if (!$playingPiece->hasAlreadyMoved()) {
-            $playingPiece->firstMove();
-        }
 
         $playingPiece = $this->setPieceAt($nextPos, $playingPiece);
         $this->setPieceAt($startPos, null);
@@ -500,7 +506,7 @@ final class Board
 
         # PAWN PROMOTION RULES
 
-        if ($move->isPromotion() && $playingPiece instanceof Pawn) {
+        if ($move->isPromotion() && $playingPiece instanceof Pawn && $promote) {
             $this->setPieceAt($nextPos, $playingPiece->promoteTo($move->promotion()));
         }
 
@@ -515,6 +521,7 @@ final class Board
 
         $this->halfMove();
         $this->changeTrait();
+        $this->setLastMove($move);
 
         // TODO: Add history
 
@@ -538,6 +545,11 @@ final class Board
             $this->squareCases(),
             fn(Piece|null $piece) => $piece instanceof King && $piece->color()->is($color)
         );
+
+        if (empty($king)) {
+            // for prepared games
+            return false;
+        }
 
         $kingPos = array_values($king)[0]->position();
 

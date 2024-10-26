@@ -152,7 +152,7 @@ enum Pos : int
         $newValue = $this->value + $value;
 
         if ($newValue < 0 || $newValue > 63) {
-            throw new \InvalidArgumentException("Invalid position on add: $newValue to" . $this->value);
+            throw new \InvalidArgumentException("Invalid position on add: adding $value to $this->value");
         }
 
         return self::from($newValue);

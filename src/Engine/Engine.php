@@ -4,10 +4,11 @@ namespace App\Engine;
 
 use App\Exception\IllegalMove;
 use App\Game\Board;
+use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;
 use App\Game\Move;
 
-final class Engine
+final readonly class Engine
 {
     private function __construct(private Board $board)
     {
@@ -36,23 +37,31 @@ final class Engine
         // TODO check endgame
 
         $cmdMove = $this->extractCommand($arg);
+        $promotion = $this->extractPromotion($arg);
+        $cmdMove->setPromotion($promotion);
 
-        // TODO Check promotion case
-
-        $possibleMoves = $this->board->movesListOf($this->board->currentColor());
+        $possibleMoves = $this->board()->movesListOf($this->board()->currentColor());
         $search = array_filter(
             $possibleMoves,
-            fn(Move $move) => $move->isSameAs($cmdMove)
+            fn(Move $move) => $move->match($cmdMove)
         );
 
         if (empty($search)) {
             throw new IllegalMove('Illegal move : ' . $arg);
+       }
+
+        $promote = false;
+
+        if ($cmdMove->isPromotion()) {
+            $promote = true;
         }
 
-        $legal = $this->board()->applyMove($cmdMove);
+        $legal = $this->board()->applyMove($cmdMove, $promote);
 
         if (!$legal) {
-            throw new IllegalMove('Illegal move : ' . $this->board()->currentColor()->name . ' king is in check');
+            throw new IllegalMove(
+                'Illegal move : ' . $this->board()->currentColor()->name . ' king is in check'
+            );
         }
 
         return $this->board();
@@ -60,7 +69,7 @@ final class Engine
 
     private function extractCommand(string $arg): Move
     {
-        if (strlen($arg) !== 4) {
+        if (strlen($arg) !== 4 && strlen($arg) !== 5) {
             throw new \InvalidArgumentException('Invalid command');
         }
 
@@ -89,5 +98,14 @@ final class Engine
         }
 
         return Move::new(Pos::fromString($arg[0] . $arg[1]), Pos::fromString($arg[2] . $arg[3]));
+    }
+
+    private function extractPromotion(string $arg): ?PieceType
+    {
+        if (strlen($arg) !== 5) {
+            return null;
+        }
+
+        return PieceType::fromString($arg[4]);
     }
 }

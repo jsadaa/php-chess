@@ -18,7 +18,7 @@ while (true) {
     Display::board($engine->board());
 
     echo 'Current player: ' . $engine->board()->currentColor()->name . PHP_EOL;
-    $input = readline('Enter move: (e.g. e2e4) ');
+    $input = readline('Enter move: (e.g. e2e4 | e7e8Q for promotion) or "exit" to quit: ');
     if ($input === 'exit') {
         echo 'Goodbye!' . PHP_EOL;
         exit(0);
@@ -28,7 +28,7 @@ while (true) {
 
     try {
         $engine->userMove($input);
-    } catch (IllegalMove $e) {
+    } catch (IllegalMove|InvalidArgumentException $e) {
         echo 'Error: ' . $e->getMessage() . PHP_EOL;
         continue;
     } catch (\Exception $e) {

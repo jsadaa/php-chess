@@ -30,6 +30,10 @@ final class Rook implements Piece
 
     public function moveTo(Pos $pos): void
     {
+        if ($this->hasMoved === false) {
+            $this->hasMoved = true;
+        }
+
         $this->pos = $pos;
     }
 
@@ -48,8 +52,10 @@ final class Rook implements Piece
         return $this->hasMoved;
     }
 
-    public function firstMove(): void
+    public function firstMove(): Piece
     {
         $this->hasMoved = true;
+
+        return $this;
     }
 }

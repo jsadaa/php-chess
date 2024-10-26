@@ -5,11 +5,11 @@ namespace App\Game;
 use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;
 
-final readonly class Move
+final class Move
 {
     private function __construct(
-        private Pos $from,
-        private Pos $to,
+        private readonly Pos $from,
+        private readonly Pos $to,
         private ?PieceType $promote
     )
     {
@@ -30,6 +30,11 @@ final readonly class Move
         return $this->to;
     }
 
+    public function setPromotion(?PieceType $promote): void
+    {
+        $this->promote = $promote;
+    }
+
     public function promotion(): ?PieceType
     {
         return $this->promote;
@@ -40,9 +45,10 @@ final readonly class Move
         return $this->promote !== null;
     }
 
-    public function isSameAs(Move $move): bool
+    public function match(Move $move): bool
     {
-        return $this->from->value === $move->from->value &&
-            $this->to->value === $move->to->value;
+        return $move->from()->isAt($this->from) &&
+            $move->to()->isAt($this->to) &&
+            $move->isPromotion() === $this->isPromotion();
     }
 }
