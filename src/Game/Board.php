@@ -6,6 +6,7 @@ namespace App\Game;
 
 use App\Exception\IllegalMove;
 use App\Game\Element\Meta\Color;
+use App\Game\Element\Meta\Coordinates;
 use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;
 use App\Game\Element\Piece\Bishop;
@@ -16,39 +17,12 @@ use App\Game\Element\Piece\Piece;
 use App\Game\Element\Piece\Queen;
 use App\Game\Element\Piece\Rook;
 use App\Game\Rules\Castle;
-use App\Game\Rules\MoveReference;
 use Exception;
 
 final class Board
 {
     /** @var array<Piece|null> $squareCases  */
     private array $squareCases = [];
-    /** @var int[] $MAILBOX64  */
-    private const array MAILBOX64 = [
-        21, 22, 23, 24, 25, 26, 27, 28,
-        31, 32, 33, 34, 35, 36, 37, 38,
-        41, 42, 43, 44, 45, 46, 47, 48,
-        51, 52, 53, 54, 55, 56, 57, 58,
-        61, 62, 63, 64, 65, 66, 67, 68,
-        71, 72, 73, 74, 75, 76, 77, 78,
-        81, 82, 83, 84, 85, 86, 87, 88,
-        91, 92, 93, 94, 95, 96, 97, 98,
-    ];
-    /** @var int[] $MAILBOX120  */
-    private const array MAILBOX120 = [
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-        -1,  0,  1,  2,  3,  4,  5,  6,  7, -1,
-        -1,  8,  9, 10, 11, 12, 13, 14, 15, -1,
-        -1, 16, 17, 18, 19, 20, 21, 22, 23, -1,
-        -1, 24, 25, 26, 27, 28, 29, 30, 31, -1,
-        -1, 32, 33, 34, 35, 36, 37, 38, 39, -1,
-        -1, 40, 41, 42, 43, 44, 45, 46, 47, -1,
-        -1, 48, 49, 50, 51, 52, 53, 54, 55, -1,
-        -1, 56, 57, 58, 59, 60, 61, 62, 63, -1,
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-    ];
     private Color $currentSide = Color::WHITE;
     private ?Pos $enPassant = null;
     private int $ply = 0;
@@ -187,7 +161,7 @@ final class Board
      */
     private function mailboxOf(Pos $startPos, int $delta): int
     {
-        return self::MAILBOX120[self::MAILBOX64[$startPos->value] + $delta];
+        return Coordinates::MAILBOX120[Coordinates::MAILBOX64[$startPos->value] + $delta];
     }
 
     // Moves generation
@@ -229,7 +203,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = array_merge(MoveReference::ROOK, MoveReference::BISHOP);
+        $movesDeltas = array_merge(Coordinates::ROOK, Coordinates::BISHOP);
         $startPos = $king->position();
 
         $color = $king->color();
@@ -273,7 +247,7 @@ final class Board
      */
     private function rookMoves(Queen|Rook $piece): array
     {
-        return $this->rectilinearMoves(MoveReference::ROOK, $piece);
+        return $this->rectilinearMoves(Coordinates::ROOK, $piece);
     }
 
     /**
@@ -285,7 +259,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = MoveReference::KNIGHT;
+        $movesDeltas = Coordinates::KNIGHT;
         $startPos = $knight->position();
 
         $color = $knight->color();
@@ -312,7 +286,7 @@ final class Board
      * @return array<Move>
      */
     private function bishopMoves(Bishop|Queen $piece): array {
-        return $this->rectilinearMoves(MoveReference::BISHOP, $piece);
+        return $this->rectilinearMoves(Coordinates::BISHOP, $piece);
     }
 
     /**
