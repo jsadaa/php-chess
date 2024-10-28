@@ -47,7 +47,7 @@ while (true) {
                 break;
         }
     } catch (IllegalMove|InvalidArgumentException $e) {
-        echo 'WARNING : ' . $e->getMessage() . PHP_EOL;
+        echo 'Warning : ' . $e->getMessage() . PHP_EOL;
         continue;
     } catch (\Exception $e) {
         echo 'Error: ' . $e->getMessage() . PHP_EOL;
