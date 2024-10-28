@@ -4,9 +4,12 @@ namespace App\Engine;
 
 use App\Exception\IllegalMove;
 use App\Game\Board;
+use App\Game\Element\Meta\Color;
 use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;
 use App\Game\Move;
+use App\Game\Rules\GameStatus;
+use Exception;
 
 final readonly class Engine
 {
@@ -30,41 +33,77 @@ final readonly class Engine
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
-    public function userMove(string $arg): Board
+    public function userMove(string $arg): GameStatus
     {
-        // TODO check endgame
+        $boardState = clone $this->board();
 
-        $cmdMove = $this->extractCommand($arg);
+        $userMove = $this->extractCommand($arg);
         $promotion = $this->extractPromotion($arg);
-        $cmdMove->setPromotion($promotion);
+        $userMove->setPromotion($promotion);
 
         $possibleMoves = $this->board()->movesListOf($this->board()->currentColor());
         $search = array_filter(
             $possibleMoves,
-            fn(Move $move) => $move->match($cmdMove)
+            fn(Move $move) => $move->match($userMove)
         );
 
         if (empty($search)) {
             throw new IllegalMove('Illegal move : ' . $arg);
-       }
+        }
 
         $promote = false;
 
-        if ($cmdMove->isPromotion()) {
+        if ($userMove->isPromotion()) {
             $promote = true;
         }
 
-        $legal = $this->board()->applyMove($cmdMove, $promote);
+        $legal = $this->board()->applyMove($userMove, $promote);
 
         if (!$legal) {
+            $this->board()->undoMove($boardState);
             throw new IllegalMove(
                 'Illegal move : ' . $this->board()->currentColor()->name . ' king is in check'
             );
         }
 
-        return $this->board();
+        return $this->evalGameState();
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function evalGameState(): GameStatus
+    {
+        $boardState = clone $this->board();
+        $canStillMove = false;
+
+        $movesList = $this->board()->movesListOf($this->board()->currentColor()->opponent());
+
+        foreach ($movesList as $move) {
+            $legal = $this->board()->applyMove($move);
+            if ($legal) {
+                $canStillMove = true;
+                $this->board()->undoMove($boardState);
+                break;
+            } else {
+                $this->board()->undoMove($boardState);
+            }
+        }
+
+        if (!$canStillMove) {
+            $res = match (true) {
+                $this->board()->kingIsInCheck($this->board()->currentColor()) =>
+                    $this->board()->currentColor()->is(Color::WHITE) ?
+                    GameStatus::BLACK_MATES : GameStatus::WHITE_MATES,
+                default => GameStatus::STALEMATE,
+            };
+        } else {
+            $res = GameStatus::CONTINUE;
+        }
+
+        return $res;
     }
 
     private function extractCommand(string $arg): Move

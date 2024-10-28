@@ -7,6 +7,7 @@ require './vendor/autoload.php';
 use App\Engine\Engine;
 use App\Exception\IllegalMove;
 use App\Game\Board;
+use App\Game\Rules\GameStatus;
 use App\Service\Display;
 
 $engine = Engine::of(Board::new());
@@ -27,9 +28,26 @@ while (true) {
     Display::clearScreen();
 
     try {
-        $engine->userMove($input);
+        $res = $engine->userMove($input);
+
+        switch ($res) {
+            case GameStatus::WHITE_MATES:
+                Display::board($engine->board());
+                echo 'White mates' . PHP_EOL;
+                exit(0);
+            case GameStatus::BLACK_MATES:
+                Display::board($engine->board());
+                echo 'Black mates' . PHP_EOL;
+                exit(0);
+            case GameStatus::STALEMATE:
+                Display::board($engine->board());
+                echo 'Stalemate' . PHP_EOL;
+                exit(0);
+            case GameStatus::CONTINUE:
+                break;
+        }
     } catch (IllegalMove|InvalidArgumentException $e) {
-        echo 'Error: ' . $e->getMessage() . PHP_EOL;
+        echo 'WARNING : ' . $e->getMessage() . PHP_EOL;
         continue;
     } catch (\Exception $e) {
         echo 'Error: ' . $e->getMessage() . PHP_EOL;
