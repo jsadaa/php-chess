@@ -2,7 +2,7 @@
 
 namespace App\Game\Element\Meta;
 
-use App\Game\Rules\CastleSide;
+use App\Game\Rules\Castle;
 
 enum Pos : int
 {
@@ -71,9 +71,9 @@ enum Pos : int
     case G1 = 62;
     case H1 = 63;
 
-    public function isAt(Pos $c): bool
+    public function isAt(Pos $pos): bool
     {
-        return $this->value === $c->value;
+        return $this->value === $pos->value;
     }
 
     public static function fromIndex(int $value): Pos
@@ -229,16 +229,16 @@ enum Pos : int
         };
     }
 
-    public function isCastlingTargetPos(Color $color, CastleSide $side): bool
+    public function isCastlingTargetPos(Color $color, Castle $side): bool
     {
         return match ($color) {
             Color::WHITE => match ($side) {
-                CastleSide::KING_SIDE => $this->isAt(Pos::G1),
-                CastleSide::QUEEN_SIDE => $this->isAt(Pos::C1),
+                Castle::KING_SIDE => $this->isAt(Pos::G1),
+                Castle::QUEEN_SIDE => $this->isAt(Pos::C1),
             },
             Color::BLACK => match ($side) {
-                CastleSide::KING_SIDE => $this->isAt(Pos::G8),
-                CastleSide::QUEEN_SIDE => $this->isAt(Pos::C8),
+                Castle::KING_SIDE => $this->isAt(Pos::G8),
+                Castle::QUEEN_SIDE => $this->isAt(Pos::C8),
             },
         };
     }

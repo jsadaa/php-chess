@@ -2,12 +2,12 @@
 
 namespace App\Game\Rules;
 
-enum CastleSide
+enum Castle
 {
     case KING_SIDE;
     case QUEEN_SIDE;
 
-    public function is(CastleSide $side): bool
+    public function is(Castle $side): bool
     {
         return $this === $side;
     }

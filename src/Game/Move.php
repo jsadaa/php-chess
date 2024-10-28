@@ -35,7 +35,7 @@ final class Move
         $this->promote = $promote;
     }
 
-    public function promotion(): ?PieceType
+    public function promotionType(): ?PieceType
     {
         return $this->promote;
     }
