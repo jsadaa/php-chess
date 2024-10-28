@@ -4,13 +4,13 @@ namespace App\Game\Element\Meta;
 
 enum Coordinates
 {
-    public const array ROOK = [
+    public const array ROOK_MOVES = [
         -10, 10, -1, 1
     ];
-    public const array KNIGHT = [
+    public const array KNIGHT_MOVES = [
         -12, -21, -19, -8, 12, 21, 19, 8
     ];
-    public const array BISHOP = [
+    public const array BISHOP_MOVES = [
         -11, -9, 9, 11
     ];
     /** @var int[] $MAILBOX64  */

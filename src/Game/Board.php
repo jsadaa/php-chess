@@ -156,12 +156,12 @@ final class Board
 
     /**
      * @param Pos $startPos
-     * @param int $delta
+     * @param int $coord
      * @return int
      */
-    private function mailboxOf(Pos $startPos, int $delta): int
+    private function mailboxOf(Pos $startPos, int $coord): int
     {
-        return Coordinates::MAILBOX120[Coordinates::MAILBOX64[$startPos->value] + $delta];
+        return Coordinates::MAILBOX120[Coordinates::MAILBOX64[$startPos->value] + $coord];
     }
 
     // Moves generation
@@ -203,7 +203,7 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = array_merge(Coordinates::ROOK, Coordinates::BISHOP);
+        $movesCoords = array_merge(Coordinates::ROOK_MOVES, Coordinates::BISHOP_MOVES);
         $startPos = $king->position();
 
         $color = $king->color();
@@ -211,8 +211,8 @@ final class Board
 
         // Regular moves
 
-        foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = $this->mailboxOf($startPos, $delta);
+        foreach ($movesCoords as $coord) {
+            $mailbox120Pos = $this->mailboxOf($startPos, $coord);
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -247,7 +247,7 @@ final class Board
      */
     private function rookMoves(Queen|Rook $piece): array
     {
-        return $this->rectilinearMoves(Coordinates::ROOK, $piece);
+        return $this->rectilinearMoves(Coordinates::ROOK_MOVES, $piece);
     }
 
     /**
@@ -259,14 +259,14 @@ final class Board
         /** @var Move[] $moves */
         $moves = [];
 
-        $movesDeltas = Coordinates::KNIGHT;
+        $movesCoords = Coordinates::KNIGHT_MOVES;
         $startPos = $knight->position();
 
         $color = $knight->color();
         $opponentColor = $color->opponent();
 
-        foreach ($movesDeltas as $delta) {
-            $mailbox120Pos = $this->mailboxOf($startPos, $delta);
+        foreach ($movesCoords as $coord) {
+            $mailbox120Pos = $this->mailboxOf($startPos, $coord);
             if ($mailbox120Pos === - 1) {
                 continue;
             }
@@ -286,15 +286,15 @@ final class Board
      * @return array<Move>
      */
     private function bishopMoves(Bishop|Queen $piece): array {
-        return $this->rectilinearMoves(Coordinates::BISHOP, $piece);
+        return $this->rectilinearMoves(Coordinates::BISHOP_MOVES, $piece);
     }
 
     /**
-     * @param array $movesDeltas
+     * @param array $movesCoords
      * @param Piece $piece
      * @return array<Move>
      */
-    private function rectilinearMoves(array $movesDeltas, Piece $piece): array
+    private function rectilinearMoves(array $movesCoords, Piece $piece): array
     {
         $moves = [];
 
@@ -302,9 +302,9 @@ final class Board
         $opponentColor = $color->opponent();
         $startPos = $piece->position();
 
-        foreach ($movesDeltas as $delta) {
+        foreach ($movesCoords as $coord) {
             for ($factor = 1; $factor < 8; $factor++) {
-                $mailbox120Pos = $this->mailboxOf($startPos, $factor * $delta);
+                $mailbox120Pos = $this->mailboxOf($startPos, $factor * $coord);
                 if ($mailbox120Pos === -1) {
                     break;
                 }
