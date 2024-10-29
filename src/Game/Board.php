@@ -144,14 +144,10 @@ final class Board
         $this->enPassant = $pos;
     }
 
-    private function halfMove(): void
-    {
-        $this->ply++;
-    }
-
     public function changeTrait(): void
     {
         $this->currentSide = $this->currentSide->opponent();
+        $this->ply++;
     }
 
     /**
@@ -487,19 +483,20 @@ final class Board
             return false;
         }
 
-        # NEXT TURN
-
-        $this->halfMove();
-        $this->changeTrait();
-
-        // TODO: Add history
-
         return true;
     }
 
     public function undoMove(Board $copy): void
     {
-        $this->squareCases = $copy->squareCases;
+        $this->squareCases = [];
+        foreach ($copy->squareCases as $key => $piece) {
+            if ($piece !== null) {
+                $this->squareCases[$key] = clone $piece;
+            } else {
+                $this->squareCases[$key] = null;
+            }
+        }
+
         $this->currentSide = $copy->currentSide;
         $this->enPassant = $copy->enPassant;
         $this->ply = $copy->ply;
@@ -515,10 +512,9 @@ final class Board
             fn(Piece|null $piece) => $piece instanceof King && $piece->color()->is($color)
         );
 
-        /*if (empty($king)) {
-            // for prepared test games
-            return false;
-        }*/
+        if (count($king) === 0) {
+            throw new \Exception("King not found for color: " . $color->name);
+        }
 
         $kingPos = array_values($king)[0]->position();
 

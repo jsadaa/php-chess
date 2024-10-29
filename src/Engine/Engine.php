@@ -49,7 +49,7 @@ final readonly class Engine
             fn(Move $move) => $move->match($userMove)
         );
 
-        if (empty($search)) {
+        if (count($search) === 0) {
             throw new IllegalMove('Illegal move : ' . $arg);
         }
 
@@ -68,6 +68,10 @@ final readonly class Engine
             );
         }
 
+        $this->board()->changeTrait();
+
+        // TODO: Add History
+
         return $this->evalGameState();
     }
 
@@ -79,7 +83,7 @@ final readonly class Engine
         $boardState = clone $this->board();
         $canStillMove = false;
 
-        $movesList = $this->board()->movesListOf($this->board()->currentColor()->opponent());
+        $movesList = $this->board()->movesListOf($this->board()->currentColor());
 
         foreach ($movesList as $move) {
             $legal = $this->board()->applyMove($move);
