@@ -665,11 +665,7 @@ final class Board
         $queenSideRookPos = $currentColor->is(Color::WHITE) ? Pos::A1 : Pos::A8;
         $queenSideRook = $this->getPieceAt($queenSideRookPos);
 
-        if (
-            $queenSideRook instanceof Rook &&
-            !$queenSideRook->hasAlreadyMoved()
-        ) {
-
+        if ($queenSideRook instanceof Rook && !$queenSideRook->hasAlreadyMoved()) {
             $queenSideCaseB = $currentColor->is(Color::WHITE) ? Pos::B1 : Pos::B8;
             $queenSideCaseC = $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8;
             $queenSideCaseD = $currentColor->is(Color::WHITE) ? Pos::D1 : Pos::D8;
