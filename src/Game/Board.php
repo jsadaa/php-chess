@@ -93,12 +93,12 @@ final class Board
         return $this->squareCases;
     }
 
-    public function getPieceAt(Pos $pos): ?Piece
+    private function getPieceAt(Pos $pos): ?Piece
     {
         return $this->squareCases[$pos->value];
     }
 
-    public function setPieceAt(Pos $pos, ?Piece $piece): ?Piece
+    private function setPieceAt(Pos $pos, ?Piece $piece): ?Piece
     {
         $piece?->moveTo($pos);
         $this->squareCases[$pos->value] = $piece;
@@ -106,7 +106,7 @@ final class Board
         return $piece;
     }
 
-    public function isOccupiedAt(Pos $pos): bool
+    private function isOccupiedAt(Pos $pos): bool
     {
         return $this->getPieceAt($pos) !== null;
     }
@@ -116,7 +116,7 @@ final class Board
         return $this->currentSide;
     }
 
-    public function isAttackedAt(Pos $pos, Color $opponent): bool
+    private function isAttackedAt(Pos $pos, Color $opponent): bool
     {
         $movesList = $this->movesListOf($opponent, false);
 
@@ -281,7 +281,8 @@ final class Board
      * @param Bishop|Queen $piece
      * @return array<Move>
      */
-    private function bishopMoves(Bishop|Queen $piece): array {
+    private function bishopMoves(Bishop|Queen $piece): array
+    {
         return $this->rectilinearMoves(Coordinates::BISHOP_MOVES, $piece);
     }
 
