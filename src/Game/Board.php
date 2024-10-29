@@ -508,16 +508,14 @@ final class Board
             $color = $playingPiece->color();
             $direction = $color->is(Color::WHITE) ? -8 : 8;
 
-            # Remove the opponent pawn if the move is an en passant
-
+            // Remove the opponent pawn if the move is an en passant
             if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
                 $opponentPawnPos = $nextPos->add(-$direction);
                 //$takenPiece = $this->getPieceAt($opponentPawnPos);
                 $this->setPieceAt($opponentPawnPos, null);
             }
 
-            # Set the en passant candidate if the pawn moves two steps forward from the starting position
-
+            // Set the en passant candidate if the pawn moves two steps forward from the starting position
             if ($startPos->isPawnStartingPos($color) && $nextPos->isAt($startPos->add(2 * $direction))) {
                 $this->setEnPassantCandidate($startPos->add($direction));
             } else {
