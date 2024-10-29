@@ -45,6 +45,9 @@ final class Board
         return new self();
     }
 
+    /**
+     * Initialize the board with the standard chess starting position
+     */
     public function init(): void
     {
         $this->squareCases = [
@@ -87,17 +90,34 @@ final class Board
         ];
     }
 
-    /** @return array<Piece|null> */
+    /**
+     * Return the array of pieces on the board
+     *
+     * @return array<Piece|null>
+     */
     public function squareCases(): array
     {
         return $this->squareCases;
     }
 
+    /**
+     * Return the piece at the given position
+     *
+     * @param Pos $pos
+     * @return Piece|null
+     */
     private function getPieceAt(Pos $pos): ?Piece
     {
         return $this->squareCases[$pos->value];
     }
 
+    /**
+     * Set the piece at the given position
+     *
+     * @param Pos $pos
+     * @param Piece|null $piece
+     * @return Piece|null
+     */
     private function setPieceAt(Pos $pos, ?Piece $piece): ?Piece
     {
         $piece?->moveTo($pos);
@@ -106,16 +126,35 @@ final class Board
         return $piece;
     }
 
+    /**
+     * Check if the position is occupied at the given position
+     *
+     * @param Pos $pos
+     * @return bool
+     */
     private function isOccupiedAt(Pos $pos): bool
     {
         return $this->getPieceAt($pos) !== null;
     }
 
-    public function currentColor(): Color
+    /**
+     * Return the current side to play
+     *
+     * @return Color
+     */
+    public function currentSide(): Color
     {
         return $this->currentSide;
     }
 
+    /**
+     * Check if the position is attacked by the given color
+     *
+     * @param Pos $pos
+     * @param Color $opponent
+     *
+     * @return bool
+     */
     private function isAttackedAt(Pos $pos, Color $opponent): bool
     {
         $movesList = $this->movesListOf($opponent, false);
@@ -129,21 +168,41 @@ final class Board
         return false;
     }
 
+    /**
+     * Check if the board has an en passant candidate
+     *
+     * @return bool
+     */
     private function hasEnPassantCandidate(): bool
     {
         return $this->enPassant() !== null;
     }
 
+    /**
+     * Return the en passant candidate position
+     *
+     * @return Pos|null Return the position or null if there is no candidate
+     */
     private function enPassant(): ?Pos
     {
         return $this->enPassant;
     }
 
+    /**
+     * Set the en passant candidate position
+     *
+     * @param Pos|null $pos The position or null to remove the candidate
+     */
     private function setEnPassantCandidate(?Pos $pos): void
     {
         $this->enPassant = $pos;
     }
 
+    /**
+     * Change the current side to play
+     *
+     * @return void
+     */
     public function changeTrait(): void
     {
         $this->currentSide = $this->currentSide->opponent();
@@ -151,6 +210,10 @@ final class Board
     }
 
     /**
+     * Return the mailbox120 index of the given position and coordinate
+     *
+     * NOTE: Using the Robert Hyatt mailbox system to determine the index of a position
+     *
      * @param Pos $startPos
      * @param int $coord
      * @return int
@@ -160,14 +223,17 @@ final class Board
         return Coordinates::MAILBOX120[Coordinates::MAILBOX64[$startPos->value] + $coord];
     }
 
-    // Moves generation
-
     /**
+     * Return the list of moves for the given color
+     *
+     * @param Color|null $color
+     * @param bool $checkCastling Check if the king can castle (false for recursive calls when checking if the king is in check)
+     *
      * @return array<Move>
      */
     public function movesListOf(?Color $color, bool $checkCastling = true): array
     {
-        $color = $color === null ? $this->currentColor() : $color;
+        $color = $color === null ? $this->currentSide() : $color;
         $moves = [];
 
         foreach ($this->squareCases() as $piece) {
@@ -192,6 +258,11 @@ final class Board
     }
 
     /**
+     * Return the list of moves for a given king piece
+     *
+     * @param King $king
+     * @param bool $checkCastling Check if the king can castle (false for recursive calls when checking if the king is in check)
+     *
      * @return array<Move>
      */
     private function kingMoves(King $king, bool $checkCastling): array
@@ -239,6 +310,9 @@ final class Board
     }
 
     /**
+     * Return the list of moves for a given rook or a given queen piece (same moves)
+     *
+     * @param Queen|Rook $piece
      * @return array<Move>
      */
     private function rookMoves(Queen|Rook $piece): array
@@ -247,6 +321,8 @@ final class Board
     }
 
     /**
+     * Return the list of moves for a given knight piece
+     *
      * @param Knight $knight
      * @return array<Move>
      */
@@ -278,6 +354,8 @@ final class Board
     }
 
     /**
+     * Return the list of moves for a given bishop or a given queen piece (same moves)
+     *
      * @param Bishop|Queen $piece
      * @return array<Move>
      */
@@ -287,8 +365,10 @@ final class Board
     }
 
     /**
-     * @param array $movesCoords
-     * @param Piece $piece
+     * Return the list of moves for a given piece that can move in a rectilinear way (rook, bishop, queen)
+     *
+     * @param int[] $movesCoords The list of board coordinates to check
+     * @param Piece $piece The piece to move
      * @return array<Move>
      */
     private function rectilinearMoves(array $movesCoords, Piece $piece): array
@@ -324,6 +404,9 @@ final class Board
     }
 
     /**
+     * Return the list of moves for a given queen piece
+     * NOTE: The queen moves are the combination of the rook and bishop moves
+     *
      * @param Queen $piece
      * @return array<Move>
      */
@@ -336,6 +419,8 @@ final class Board
     }
 
     /**
+     * Return the list of moves for a given pawn piece
+     *
      * @param Pawn $piece
      * @return array<Move>
      */
@@ -381,6 +466,13 @@ final class Board
         return $moves;
     }
 
+    /**
+     * Generate the list of pawn promotions moves for the given start and next positions
+     *
+     * @param Pos $startPos
+     * @param Pos $nextPos
+     * @return array<Move>
+     */
     private function generatePawnPromotions(Pos $startPos, Pos $nextPos): array
     {
         return [
@@ -391,10 +483,14 @@ final class Board
         ];
     }
 
-    // Apply Move
-
     /**
+     * Apply the given move to the board
+     *
+     * @param Move $move
+     * @param bool $promote Promote the pawn if the move is a promotion
+     * @return bool Return true if the move is legal, false otherwise (the king is in check)
      * @throws Exception
+     * @throws IllegalMove
      */
     public function applyMove(Move $move, bool $promote = false): bool
     {
@@ -487,6 +583,12 @@ final class Board
         return true;
     }
 
+    /**
+     * Undo the last move
+     *
+     * @param Board $copy The board state to restore
+     * @return void
+     */
     public function undoMove(Board $copy): void
     {
         $this->squareCases = [];
@@ -504,7 +606,11 @@ final class Board
     }
 
     /**
+     * Check if the king of the given color is in check
+     *
+     * @param Color $color
      * @throws Exception
+     * @return bool
      */
     public function kingIsInCheck(Color $color): bool
     {

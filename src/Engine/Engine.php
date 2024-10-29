@@ -10,6 +10,7 @@ use App\Game\Element\Meta\Pos;
 use App\Game\Move;
 use App\Game\Rules\GameStatus;
 use Exception;
+use InvalidArgumentException;
 
 final readonly class Engine
 {
@@ -22,28 +23,40 @@ final readonly class Engine
         return new self($board);
     }
 
+    /**
+     * Initialize the board
+     */
     public function start(): void
     {
         $this->board->init();
     }
 
+    /**
+     * Return the board
+     *
+     * @return Board
+     */
     public function board(): Board
     {
         return $this->board;
     }
 
     /**
-     * @throws Exception
+     * Apply the user move and return the game status
+     *
+     * @param string $arg
+     * @throws Exception If the move is illegal
+     * @return GameStatus The game status after the move
      */
     public function userMove(string $arg): GameStatus
     {
         $boardState = clone $this->board();
 
-        $userMove = $this->extractCommand($arg);
+        $userMove = $this->extractMove($arg);
         $promotion = $this->extractPromotion($arg);
         $userMove->setPromotion($promotion);
 
-        $possibleMoves = $this->board()->movesListOf($this->board()->currentColor());
+        $possibleMoves = $this->board()->movesListOf($this->board()->currentSide());
         $search = array_filter(
             $possibleMoves,
             fn(Move $move) => $move->match($userMove)
@@ -64,7 +77,7 @@ final readonly class Engine
         if (!$legal) {
             $this->board()->undoMove($boardState);
             throw new IllegalMove(
-                'Illegal move : ' . $this->board()->currentColor()->name . ' king is in check'
+                'Illegal move : ' . $this->board()->currentSide()->name . ' king is in check'
             );
         }
 
@@ -76,14 +89,17 @@ final readonly class Engine
     }
 
     /**
+     * Evaluate the game state
+     *
      * @throws Exception
+     * @return GameStatus WHITE_MATES, BLACK_MATES, STALEMATE or CONTINUE
      */
     private function evalGameState(): GameStatus
     {
         $boardState = clone $this->board();
         $canStillMove = false;
 
-        $movesList = $this->board()->movesListOf($this->board()->currentColor());
+        $movesList = $this->board()->movesListOf($this->board()->currentSide());
 
         foreach ($movesList as $move) {
             $legal = $this->board()->applyMove($move);
@@ -98,8 +114,8 @@ final readonly class Engine
 
         if (!$canStillMove) {
             $res = match (true) {
-                $this->board()->kingIsInCheck($this->board()->currentColor()) =>
-                    $this->board()->currentColor()->is(Color::WHITE) ?
+                $this->board()->kingIsInCheck($this->board()->currentSide()) =>
+                    $this->board()->currentSide()->is(Color::WHITE) ?
                     GameStatus::BLACK_MATES : GameStatus::WHITE_MATES,
                 default => GameStatus::STALEMATE,
             };
@@ -110,10 +126,17 @@ final readonly class Engine
         return $res;
     }
 
-    private function extractCommand(string $arg): Move
+    /**
+     * Extract the move from the user input
+     *
+     * @param string $arg
+     * @throws InvalidArgumentException If the move is invalid
+     * @return Move
+     */
+    private function extractMove(string $arg): Move
     {
         if (strlen($arg) !== 4 && strlen($arg) !== 5) {
-            throw new \InvalidArgumentException('Invalid command');
+            throw new InvalidArgumentException('Invalid command');
         }
 
         if (
@@ -125,7 +148,7 @@ final readonly class Engine
             ord($arg[2]) > 104
         )
         {
-            throw new \InvalidArgumentException('Invalid command');
+            throw new InvalidArgumentException('Invalid command');
         }
 
         if (
@@ -137,12 +160,18 @@ final readonly class Engine
             (int) $arg[3] > 8
         )
         {
-            throw new \InvalidArgumentException('Invalid command');
+            throw new InvalidArgumentException('Invalid command');
         }
 
         return Move::new(Pos::fromString($arg[0] . $arg[1]), Pos::fromString($arg[2] . $arg[3]));
     }
 
+    /**
+     * Extract the promotion piece type from the user input
+     *
+     * @param string $arg
+     * @return PieceType|null
+     */
     private function extractPromotion(string $arg): ?PieceType
     {
         if (strlen($arg) !== 5) {
