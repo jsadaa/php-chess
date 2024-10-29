@@ -497,10 +497,6 @@ final class Board
         $startPos = $move->from();
         $nextPos = $move->to();
 
-        if (!$this->isOccupiedAt($startPos)) {
-            throw new IllegalMove('Illegal move: no piece at start position');
-        }
-
         $playingPiece = $this->getPieceAt($startPos);
         //$takenPiece = $this->getPieceAt($nextPos);
 
