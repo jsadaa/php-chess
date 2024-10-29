@@ -490,7 +490,6 @@ final class Board
      * @param bool $promote Promote the pawn if the move is a promotion
      * @return bool Return true if the move is legal, false otherwise (the king is in check)
      * @throws Exception
-     * @throws IllegalMove
      */
     public function applyMove(Move $move, bool $promote = false): bool
     {
