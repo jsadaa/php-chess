@@ -50,7 +50,7 @@ final readonly class Engine
      */
     public function userMove(string $arg): GameStatus
     {
-        $boardState = clone $this->board();
+        $boardCopy = clone $this->board();
 
         $userMove = $this->extractMove($arg);
         $promotion = $this->extractPromotion($arg);
@@ -75,7 +75,7 @@ final readonly class Engine
         $legal = $this->board()->applyMove($userMove, $promote);
 
         if (!$legal) {
-            $this->board()->undoMove($boardState);
+            $this->board()->undoMove($boardCopy);
             throw new IllegalMove(
                 'Illegal move : ' . $this->board()->currentSide()->name . ' king is in check'
             );
@@ -96,7 +96,7 @@ final readonly class Engine
      */
     private function evalGameState(): GameStatus
     {
-        $boardState = clone $this->board();
+        $boardCopy = clone $this->board();
         $canStillMove = false;
 
         $movesList = $this->board()->movesListOf($this->board()->currentSide());
@@ -105,10 +105,10 @@ final readonly class Engine
             $legal = $this->board()->applyMove($move);
             if ($legal) {
                 $canStillMove = true;
-                $this->board()->undoMove($boardState);
+                $this->board()->undoMove($boardCopy);
                 break;
             } else {
-                $this->board()->undoMove($boardState);
+                $this->board()->undoMove($boardCopy);
             }
         }
 
