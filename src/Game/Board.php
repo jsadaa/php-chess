@@ -355,6 +355,7 @@ final class Board
             }
         }
 
+        // CAPTURE MOVES
         /** @var Pos[] $captures */
         $captures = [
             $startPos->add($direction - 1),
