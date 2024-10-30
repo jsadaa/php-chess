@@ -32,9 +32,9 @@ final class Board
 
     public function __clone()
     {
-        foreach ($this->squareCases as $key => $piece) {
+        foreach ($this->squareCases as $index => $piece) {
             if ($piece !== null) {
-                $this->squareCases[$key] = clone $piece;
+                $this->squareCases[$index] = clone $piece;
             }
         }
     }
@@ -675,11 +675,11 @@ final class Board
     public function undoMove(Board $copy): void
     {
         $this->squareCases = [];
-        foreach ($copy->squareCases as $key => $piece) {
+        foreach ($copy->squareCases as $index => $piece) {
             if ($piece !== null) {
-                $this->squareCases[$key] = clone $piece;
+                $this->squareCases[$index] = clone $piece;
             } else {
-                $this->squareCases[$key] = null;
+                $this->squareCases[$index] = null;
             }
         }
 
