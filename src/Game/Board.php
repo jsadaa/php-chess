@@ -16,7 +16,9 @@ use App\Game\Element\Piece\Piece;
 use App\Game\Element\Piece\Queen;
 use App\Game\Element\Piece\Rook;
 use App\Game\Rules\Castle;
+use App\Notation\FenExtractor;
 use Exception;
+use InvalidArgumentException;
 
 final class Board
 {
@@ -30,6 +32,41 @@ final class Board
     {
     }
 
+    public static function of(string $fen): self
+    {
+        if (!FenExtractor::validate($fen)) {
+            throw new InvalidArgumentException('Invalid FEN provided');
+        }
+
+        [$pieces, $activeColor, $enPassantTarget, $halfmoveClock] = FenExtractor::properties($fen);
+
+        return (new self())->init(
+            $pieces,
+            $activeColor === 'w' ? Color::WHITE : Color::BLACK,
+            $enPassantTarget === '-' ? null : Pos::fromString($enPassantTarget),
+            intval($halfmoveClock)
+        );
+    }
+
+    /**
+     * Initialize the board with the given properties
+     *
+     * @param array<Piece|null> $pieces
+     * @param Color $activeColor
+     * @param Pos $enPassantTarget
+     * @param int $halfmoveClock
+     * @return Board
+     */
+    private function init(array $pieces, Color $activeColor, Pos $enPassantTarget, int $halfmoveClock): self
+    {
+        $this->squareCases = $pieces;
+        $this->currentTrait = $activeColor;
+        $this->enPassant = $enPassantTarget;
+        $this->ply = $halfmoveClock;
+
+        return $this;
+    }
+
     public function __clone()
     {
         foreach ($this->squareCases as $index => $piece) {
@@ -37,62 +74,6 @@ final class Board
                 $this->squareCases[$index] = clone $piece;
             }
         }
-    }
-
-    /**
-     * Initialize the board with the standard chess starting position or the given positions
-     *
-     * @param array<Piece|null>|null $positions
-     */
-    public function init(?array $positions = null): void
-    {
-        $this->squareCases = is_null($positions) ? [
-            Rook::new(Color::BLACK, Pos::A8),
-            Knight::new(Color::BLACK, Pos::B8),
-            Bishop::new(Color::BLACK, Pos::C8),
-            Queen::new(Color::BLACK, Pos::D8),
-            King::new(Color::BLACK, Pos::E8),
-            Bishop::new(Color::BLACK, Pos::F8),
-            Knight::new(Color::BLACK, Pos::G8),
-            Rook::new(Color::BLACK, Pos::H8),
-            Pawn::new(Color::BLACK, Pos::A7),
-            Pawn::new(Color::BLACK, Pos::B7),
-            Pawn::new(Color::BLACK, Pos::C7),
-            Pawn::new(Color::BLACK, Pos::D7),
-            Pawn::new(Color::BLACK, Pos::E7),
-            Pawn::new(Color::BLACK, Pos::F7),
-            Pawn::new(Color::BLACK, Pos::G7),
-            Pawn::new(Color::BLACK, Pos::H7),
-            null, null, null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null,
-            Pawn::new(Color::WHITE, Pos::A2),
-            Pawn::new(Color::WHITE, Pos::B2),
-            Pawn::new(Color::WHITE, Pos::C2),
-            Pawn::new(Color::WHITE, Pos::D2),
-            Pawn::new(Color::WHITE, Pos::E2),
-            Pawn::new(Color::WHITE, Pos::F2),
-            Pawn::new(Color::WHITE, Pos::G2),
-            Pawn::new(Color::WHITE, Pos::H2),
-            Rook::new(Color::WHITE, Pos::A1),
-            Knight::new(Color::WHITE, Pos::B1),
-            Bishop::new(Color::WHITE, Pos::C1),
-            Queen::new(Color::WHITE, Pos::D1),
-            King::new(Color::WHITE, Pos::E1),
-            Bishop::new(Color::WHITE, Pos::F1),
-            Knight::new(Color::WHITE, Pos::G1),
-            Rook::new(Color::WHITE, Pos::H1),
-        ] : $positions;
-
-        $this->currentTrait = Color::WHITE;
-        $this->enPassant = null;
-        $this->ply = 0;
-    }
-
-    public static function new(): self
-    {
-        return new self();
     }
 
     /**
@@ -204,6 +185,17 @@ final class Board
     }
 
     /**
+     * Return the piece at the given position
+     *
+     * @param Pos $pos
+     * @return Piece|null
+     */
+    private function getPieceAt(Pos $pos): ?Piece
+    {
+        return $this->squareCases[$pos->value];
+    }
+
+    /**
      * Set the piece at the given position
      *
      * @param Pos $pos
@@ -219,11 +211,31 @@ final class Board
     }
 
     /**
+     * Check if the board has an en passant candidate
+     *
+     * @return bool
+     */
+    private function hasEnPassantCandidate(): bool
+    {
+        return $this->enPassant() !== null;
+    }
+
+    /**
+     * Return the en passant candidate position
+     *
+     * @return Pos|null Return the position or null if there is no candidate
+     */
+    private function enPassant(): ?Pos
+    {
+        return $this->enPassant;
+    }
+
+    /**
      * Set the en passant candidate position
      *
      * @param Pos|null $pos The position or null to remove the candidate
      */
-    private function setEnPassantCandidate(?Pos $pos): void
+    public function setEnPassantCandidate(?Pos $pos): void
     {
         $this->enPassant = $pos;
     }
@@ -249,6 +261,16 @@ final class Board
         $kingPos = array_values($king)[0]->position();
 
         return $this->isAttackedAt($kingPos, $color->opponent());
+    }
+
+    /**
+     * Return the array of pieces on the board
+     *
+     * @return array<Piece|null>
+     */
+    public function squareCases(): array
+    {
+        return $this->squareCases;
     }
 
     /**
@@ -317,16 +339,6 @@ final class Board
     }
 
     /**
-     * Return the array of pieces on the board
-     *
-     * @return array<Piece|null>
-     */
-    public function squareCases(): array
-    {
-        return $this->squareCases;
-    }
-
-    /**
      * Return the list of moves for a given pawn piece
      *
      * @param Pawn $piece
@@ -387,17 +399,6 @@ final class Board
     }
 
     /**
-     * Return the piece at the given position
-     *
-     * @param Pos $pos
-     * @return Piece|null
-     */
-    private function getPieceAt(Pos $pos): ?Piece
-    {
-        return $this->squareCases[$pos->value];
-    }
-
-    /**
      * Generate the list of pawn promotions moves for the given start and next positions
      *
      * @param Pos $startPos
@@ -412,26 +413,6 @@ final class Board
             Move::new($startPos, $nextPos, PieceType::BISHOP),
             Move::new($startPos, $nextPos, PieceType::KNIGHT),
         ];
-    }
-
-    /**
-     * Check if the board has an en passant candidate
-     *
-     * @return bool
-     */
-    private function hasEnPassantCandidate(): bool
-    {
-        return $this->enPassant() !== null;
-    }
-
-    /**
-     * Return the en passant candidate position
-     *
-     * @return Pos|null Return the position or null if there is no candidate
-     */
-    private function enPassant(): ?Pos
-    {
-        return $this->enPassant;
     }
 
     /**

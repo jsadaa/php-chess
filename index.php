@@ -8,26 +8,59 @@ use App\Engine\Engine;
 use App\Exception\IllegalMove;
 use App\Game\Board;
 use App\Game\Rules\GameStatus;
+use App\Notation\Fen;
 use App\Service\Display;
 
-$engine = Engine::of(Board::new());
-$engine->start();
+Display::clearScreen();
+
+echo 'PHP Chess' . PHP_EOL;
+echo '1. Play' . PHP_EOL;
+echo '2. Load from FEN' . PHP_EOL;
+echo '3. Exit' . PHP_EOL;
+
+$input = readline('Choose an option: ');
+$board = Board::of(Fen::STANDARD->value);
+
+while (true) {
+    try {
+        switch ($input) {
+            case '1':
+                $engine = Engine::of($board);
+                break 2;
+            case '2':
+                $fen = readline('Enter FEN: ');
+                $engine = Engine::of(Board::of($fen));
+                break 2;
+            case '3':
+                exit(0);
+            default:
+                echo 'Invalid option' . PHP_EOL;
+                break;
+        }
+    } catch (InvalidArgumentException $e) {
+        echo 'Warning : ' . $e->getMessage() . PHP_EOL;
+        continue;
+    } catch (Exception $e) {
+        echo 'Error: ' . $e->getMessage() . PHP_EOL;
+        exit(1);
+    }
+}
 
 Display::clearScreen();
 
 while (true) {
-    Display::board($engine->board());
-
-    echo 'Current player: ' . $engine->board()->currentTrait()->name . PHP_EOL;
-    $input = readline('Enter move: (e.g. e2e4 | e7e8Q for promotion) or "exit" to quit: ');
-    if ($input === 'exit') {
-        echo 'Goodbye!' . PHP_EOL;
-        exit(0);
-    }
-
-    Display::clearScreen();
-
     try {
+        Display::board($engine->board());
+
+        echo $engine->board()->currentTrait()->name . ' to play' . PHP_EOL;
+        $input = readline('Enter move (e.g. e2e4|e7e8Q for promotion): ');
+
+        if ($input === 'exit') {
+            echo 'Goodbye!' . PHP_EOL;
+            exit(0);
+        }
+
+        Display::clearScreen();
         $res = $engine->userMove($input);
 
         switch ($res) {
@@ -49,7 +82,7 @@ while (true) {
     } catch (IllegalMove|InvalidArgumentException $e) {
         echo 'Warning : ' . $e->getMessage() . PHP_EOL;
         continue;
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         echo 'Error: ' . $e->getMessage() . PHP_EOL;
         exit(1);
     }

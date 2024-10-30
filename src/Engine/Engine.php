@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Engine;
 
 use App\Exception\IllegalMove;
@@ -24,19 +26,12 @@ final readonly class Engine
     }
 
     /**
-     * Initialize the board
-     */
-    public function start(): void
-    {
-        $this->board->init();
-    }
-
-    /**
      * Apply the user move and return the game status
      *
-     * @param string $arg
+     * @param string $arg The move in UCI format
      * @return GameStatus The game status after the move
-     * @throws Exception If the move is illegal
+     * @throws IllegalMove If the move is illegal
+     * @throws Exception
      */
     public function userMove(string $arg): GameStatus
     {
