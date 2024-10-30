@@ -90,6 +90,10 @@ final class Board
             Knight::new(Color::WHITE, Pos::G1),
             Rook::new(Color::WHITE, Pos::H1),
         ] : $positions;
+
+        $this->currentSide = Color::WHITE;
+        $this->enPassant = null;
+        $this->ply = 0;
     }
 
     /**
