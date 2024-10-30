@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Game;
 
+use App\Engine\History\Entry;
+use App\Engine\History\History;
 use App\Game\Element\Meta\Color;
 use App\Game\Element\Meta\Coordinates;
 use App\Game\Element\Meta\PieceType;
@@ -26,6 +28,7 @@ final class Board
     private ?Pos $enPassant;
     private int $halfmoveClock;
     private int $fullmoveNumber;
+    private History $history;
 
     private function __construct(array $pieces, Color $activeColor, ?Pos $enPassantTarget, int $halfmoveClock, int $fullmoveNumber)
     {
@@ -34,19 +37,9 @@ final class Board
         $this->enPassant = $enPassantTarget;
         $this->halfmoveClock = $halfmoveClock;
         $this->fullmoveNumber = $fullmoveNumber;
+        $this->history = History::new();
 
         return $this;
-    }
-
-    public static function of(
-        array $pieces,
-        Color $activeColor,
-        ?Pos $enPassantTarget,
-        int $halfmoveClock,
-        int $fullmoveNumber
-    ): Board
-    {
-        return new self($pieces, $activeColor, $enPassantTarget, $halfmoveClock, $fullmoveNumber);
     }
 
     public function __clone()
@@ -56,6 +49,8 @@ final class Board
                 $this->squareCases[$index] = clone $piece;
             }
         }
+
+        $this->history = clone $this->history;
     }
 
     /**
@@ -71,6 +66,16 @@ final class Board
         if ($this->halfmoveClock % 2 === 0) {
             $this->fullmoveNumber++;
         }
+    }
+
+    /**
+     * Return the history of the board
+     *
+     * @return History
+     */
+    public function history(): History
+    {
+        return $this->history;
     }
 
     /**
@@ -106,6 +111,7 @@ final class Board
             // Remove the opponent pawn if the move is an en passant
             if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
                 $opponentPawnPos = $nextPos->add(-$direction);
+                $takenPiece = $this->getPieceAt($opponentPawnPos);
                 $this->setPieceAt($opponentPawnPos, null);
             }
 
@@ -160,9 +166,11 @@ final class Board
         }
 
         # PAWN PROMOTION RULES
+        $promotionPiece = null;
 
         if ($move->isPromotion() && $playingPiece instanceof Pawn && $promote) {
             $this->setPieceAt($nextPos, $playingPiece->promoteTo($move->promotionType()));
+            $promotionPiece = $this->getPieceAt($nextPos);
         }
 
         # CHECK IF THE KING IS IN CHECK
@@ -170,6 +178,16 @@ final class Board
         if ($this->kingIsInCheck($playingPiece->color())) {
             return false;
         }
+
+        $this->history->add(
+            Entry::of(
+                $startPos,
+                $nextPos,
+                $playingPiece,
+                $takenPiece,
+                $promotionPiece
+            )
+        );
 
         return true;
     }
@@ -352,7 +370,7 @@ final class Board
             }
 
             // TWO STEPS FORWARD
-            if (!$piece->hasAlreadyMoved() && !$this->isOccupiedAt($nextPos = $nextPos->add($direction))) {
+            if ($startPos->isPawnStartingPos($piece->color()) && !$this->isOccupiedAt($nextPos = $nextPos->add($direction))) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -637,6 +655,17 @@ final class Board
         return false;
     }
 
+    public static function of(
+        array $pieces,
+        Color $activeColor,
+        ?Pos  $enPassantTarget,
+        int   $halfmoveClock,
+        int   $fullmoveNumber
+    ): Board
+    {
+        return new self($pieces, $activeColor, $enPassantTarget, $halfmoveClock, $fullmoveNumber);
+    }
+
     /**
      * Undo the last move
      *
@@ -657,5 +686,7 @@ final class Board
         $this->currentTrait = $copy->currentTrait;
         $this->enPassant = $copy->enPassant;
         $this->halfmoveClock = $copy->halfmoveClock;
+        $this->fullmoveNumber = $copy->fullmoveNumber;
+        $this->history = $copy->history;
     }
 }
