@@ -164,7 +164,7 @@ final readonly class FenExtractor
             'pieces' => $pieces,
             'trait' => $activeColor === 'w' ? Color::WHITE : Color::BLACK,
             'enPassant' => $enPassantTarget === '-' ? null : Pos::fromString($enPassantTarget),
-            'ply' => intval($halfmoveClock),
+            'halfmove' => intval($halfmoveClock),
             'fullmove' => intval($fullmoveNumber)
         ];
     }
