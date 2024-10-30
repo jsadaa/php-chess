@@ -83,7 +83,7 @@ final readonly class Engine
 
         $this->board()->changeTrait();
 
-        // TODO: Add History
+        // TODO: Add History / Handle rollback with history
 
         return $this->evalGameState();
     }
