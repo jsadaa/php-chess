@@ -16,48 +16,17 @@ use App\Game\Element\Piece\Piece;
 use App\Game\Element\Piece\Queen;
 use App\Game\Element\Piece\Rook;
 use App\Game\Rules\Castle;
-use App\Notation\FenExtractor;
 use Exception;
-use InvalidArgumentException;
 
 final class Board
 {
     /** @var array<Piece|null> $squareCases */
-    private array $squareCases = [];
-    private Color $currentTrait = Color::WHITE;
-    private ?Pos $enPassant = null;
-    private int $ply = 0;
+    private array $squareCases;
+    private Color $currentTrait;
+    private ?Pos $enPassant;
+    private int $ply;
 
-    private function __construct()
-    {
-    }
-
-    public static function of(string $fen): self
-    {
-        if (!FenExtractor::validate($fen)) {
-            throw new InvalidArgumentException('Invalid FEN provided');
-        }
-
-        [$pieces, $activeColor, $enPassantTarget, $halfmoveClock] = FenExtractor::properties($fen);
-
-        return (new self())->init(
-            $pieces,
-            $activeColor === 'w' ? Color::WHITE : Color::BLACK,
-            $enPassantTarget === '-' ? null : Pos::fromString($enPassantTarget),
-            intval($halfmoveClock)
-        );
-    }
-
-    /**
-     * Initialize the board with the given properties
-     *
-     * @param array<Piece|null> $pieces
-     * @param Color $activeColor
-     * @param Pos $enPassantTarget
-     * @param int $halfmoveClock
-     * @return Board
-     */
-    private function init(array $pieces, Color $activeColor, Pos $enPassantTarget, int $halfmoveClock): self
+    private function __construct(array $pieces, Color $activeColor, ?Pos $enPassantTarget, int $halfmoveClock)
     {
         $this->squareCases = $pieces;
         $this->currentTrait = $activeColor;
@@ -65,6 +34,11 @@ final class Board
         $this->ply = $halfmoveClock;
 
         return $this;
+    }
+
+    public static function of(array $pieces, Color $activeColor, ?Pos $enPassantTarget, int $halfmoveClock): self
+    {
+        return new self($pieces, $activeColor, $enPassantTarget, $halfmoveClock);
     }
 
     public function __clone()
@@ -599,8 +573,8 @@ final class Board
      * @return bool
      */
     public function kingCanCastle(
-        Color $color,
-        Pos $pos,
+        Color  $color,
+        Pos    $pos,
         Castle $side
     ): bool
     {
