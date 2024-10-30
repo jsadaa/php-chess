@@ -18,7 +18,7 @@ Display::clearScreen();
 while (true) {
     Display::board($engine->board());
 
-    echo 'Current player: ' . $engine->board()->currentSide()->name . PHP_EOL;
+    echo 'Current player: ' . $engine->board()->currentTrait()->name . PHP_EOL;
     $input = readline('Enter move: (e.g. e2e4 | e7e8Q for promotion) or "exit" to quit: ');
     if ($input === 'exit') {
         echo 'Goodbye!' . PHP_EOL;

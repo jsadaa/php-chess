@@ -46,7 +46,7 @@ final readonly class Engine
         $promotion = $this->extractPromotion($arg);
         $userMove->setPromotion($promotion);
 
-        $possibleMoves = $this->board()->movesListOf($this->board()->currentSide());
+        $possibleMoves = $this->board()->movesListOf($this->board()->currentTrait());
         $search = array_filter(
             $possibleMoves,
             fn(Move $move) => $move->match($userMove)
@@ -67,7 +67,7 @@ final readonly class Engine
         if (!$legal) {
             $this->board()->undoMove($boardCopy);
             throw new IllegalMove(
-                'Illegal move : ' . $this->board()->currentSide()->name . ' king is in check'
+                'Illegal move : ' . $this->board()->currentTrait()->name . ' king is in check'
             );
         }
 
@@ -152,7 +152,7 @@ final readonly class Engine
         $boardCopy = clone $this->board();
         $canStillMove = false;
 
-        $movesList = $this->board()->movesListOf($this->board()->currentSide());
+        $movesList = $this->board()->movesListOf($this->board()->currentTrait());
 
         foreach ($movesList as $move) {
             $legal = $this->board()->applyMove($move);
@@ -167,8 +167,8 @@ final readonly class Engine
 
         if (!$canStillMove) {
             $res = match (true) {
-                $this->board()->kingIsInCheck($this->board()->currentSide()) =>
-                $this->board()->currentSide()->is(Color::WHITE) ?
+                $this->board()->kingIsInCheck($this->board()->currentTrait()) =>
+                $this->board()->currentTrait()->is(Color::WHITE) ?
                     GameStatus::BLACK_MATES : GameStatus::WHITE_MATES,
                 default => GameStatus::STALEMATE,
             };

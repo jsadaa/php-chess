@@ -22,7 +22,7 @@ final class Board
 {
     /** @var array<Piece|null> $squareCases */
     private array $squareCases = [];
-    private Color $currentSide = Color::WHITE;
+    private Color $currentTrait = Color::WHITE;
     private ?Pos $enPassant = null;
     private int $ply = 0;
 
@@ -85,7 +85,7 @@ final class Board
             Rook::new(Color::WHITE, Pos::H1),
         ] : $positions;
 
-        $this->currentSide = Color::WHITE;
+        $this->currentTrait = Color::WHITE;
         $this->enPassant = null;
         $this->ply = 0;
     }
@@ -102,7 +102,7 @@ final class Board
      */
     public function changeTrait(): void
     {
-        $this->currentSide = $this->currentSide->opponent();
+        $this->currentTrait = $this->currentTrait->opponent();
         $this->ply++;
     }
 
@@ -128,8 +128,8 @@ final class Board
         # PAWN EN PASSANT RULES
 
         if ($playingPiece instanceof Pawn) {
-            $color = $playingPiece->color();
-            $direction = $color->is(Color::WHITE) ? -8 : 8;
+            $currentColor = $playingPiece->color();
+            $direction = $currentColor->is(Color::WHITE) ? -8 : 8;
 
             // Remove the opponent pawn if the move is an en passant
             if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
@@ -139,7 +139,7 @@ final class Board
             }
 
             // Set the en passant candidate if the pawn moves two steps forward from the starting position
-            if ($startPos->isPawnStartingPos($color) && $nextPos->isAt($startPos->add(2 * $direction))) {
+            if ($startPos->isPawnStartingPos($currentColor) && $nextPos->isAt($startPos->add(2 * $direction))) {
                 $this->setEnPassantCandidate($startPos->add($direction));
             } else {
                 $this->setEnPassantCandidate(null);
@@ -243,7 +243,7 @@ final class Board
         );
 
         if (count($king) === 0) {
-            throw new Exception("King not found for color: " . $color->name);
+            throw new Exception($color->name . " king not found");
         }
 
         $kingPos = array_values($king)[0]->position();
@@ -252,7 +252,7 @@ final class Board
     }
 
     /**
-     * Check if the position is attacked by the given color
+     * Check if the position is attacked by the given opponent color
      *
      * @param Pos $pos
      * @param Color $opponent
@@ -282,7 +282,7 @@ final class Board
      */
     public function movesListOf(?Color $color, bool $checkCastling = true): array
     {
-        $color = $color === null ? $this->currentSide() : $color;
+        $color = $color === null ? $this->currentTrait() : $color;
         $moves = [];
 
         foreach ($this->squareCases() as $piece) {
@@ -307,13 +307,13 @@ final class Board
     }
 
     /**
-     * Return the current side to play
+     * Return the current color to play
      *
      * @return Color
      */
-    public function currentSide(): Color
+    public function currentTrait(): Color
     {
-        return $this->currentSide;
+        return $this->currentTrait;
     }
 
     /**
@@ -609,16 +609,24 @@ final class Board
         return $moves;
     }
 
+    /**
+     * Check if the king of a given color can castle on the given side
+     *
+     * @param Color $color
+     * @param Pos $pos
+     * @param Castle $side
+     * @return bool
+     */
     public function kingCanCastle(
-        Color  $currentColor,
-        Pos    $pos,
+        Color $color,
+        Pos $pos,
         Castle $side
     ): bool
     {
-        $opponent = $currentColor->opponent();
+        $opponent = $color->opponent();
 
         if ($side->is(Castle::KING_SIDE)) {
-            $kingSideRookPos = $currentColor->is(Color::WHITE) ? Pos::H1 : Pos::H8;
+            $kingSideRookPos = $color->is(Color::WHITE) ? Pos::H1 : Pos::H8;
             $kingSideRook = $this->getPieceAt($kingSideRookPos);
 
             if (
@@ -626,8 +634,8 @@ final class Board
                 !$kingSideRook->hasAlreadyMoved()
             ) {
 
-                $kingSideCaseF = $currentColor->is(Color::WHITE) ? Pos::F1 : Pos::F8;
-                $kingSideCaseG = $currentColor->is(Color::WHITE) ? Pos::G1 : Pos::G8;
+                $kingSideCaseF = $color->is(Color::WHITE) ? Pos::F1 : Pos::F8;
+                $kingSideCaseG = $color->is(Color::WHITE) ? Pos::G1 : Pos::G8;
 
                 return !$this->isOccupiedAt($kingSideCaseF) &&
                     !$this->isAttackedAt($kingSideCaseF, $opponent) &&
@@ -639,13 +647,13 @@ final class Board
             return false;
         }
 
-        $queenSideRookPos = $currentColor->is(Color::WHITE) ? Pos::A1 : Pos::A8;
+        $queenSideRookPos = $color->is(Color::WHITE) ? Pos::A1 : Pos::A8;
         $queenSideRook = $this->getPieceAt($queenSideRookPos);
 
         if ($queenSideRook instanceof Rook && !$queenSideRook->hasAlreadyMoved()) {
-            $queenSideCaseB = $currentColor->is(Color::WHITE) ? Pos::B1 : Pos::B8;
-            $queenSideCaseC = $currentColor->is(Color::WHITE) ? Pos::C1 : Pos::C8;
-            $queenSideCaseD = $currentColor->is(Color::WHITE) ? Pos::D1 : Pos::D8;
+            $queenSideCaseB = $color->is(Color::WHITE) ? Pos::B1 : Pos::B8;
+            $queenSideCaseC = $color->is(Color::WHITE) ? Pos::C1 : Pos::C8;
+            $queenSideCaseD = $color->is(Color::WHITE) ? Pos::D1 : Pos::D8;
 
             return !$this->isOccupiedAt($queenSideCaseB) &&
                 !$this->isOccupiedAt($queenSideCaseC) &&
@@ -675,7 +683,7 @@ final class Board
             }
         }
 
-        $this->currentSide = $copy->currentSide;
+        $this->currentTrait = $copy->currentTrait;
         $this->enPassant = $copy->enPassant;
         $this->ply = $copy->ply;
     }
