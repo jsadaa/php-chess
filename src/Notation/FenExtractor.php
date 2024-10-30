@@ -90,9 +90,10 @@ final readonly class FenExtractor
      * @param string $fen
      * @return array{
      *     pieces: array<Piece|null>,
-     *     activeColor: string,
-     *     enPassantTarget: string,
-     *     halfmoveClock: string
+     *     trait: Color,
+     *     enPassant: Pos|null,
+     *     halfmove: int,
+     *     fullmove: int
      * }
      */
     public static function properties(string $fen): array
@@ -104,7 +105,7 @@ final readonly class FenExtractor
             $castlingAvailability,
             $enPassantTarget,
             $halfmoveClock,
-            $_fullmoveNumber
+            $fullmoveNumber
         ] = $fields;
 
         $ranks = explode('/', $piecesPositions);
@@ -161,9 +162,10 @@ final readonly class FenExtractor
 
         return [
             'pieces' => $pieces,
-            'activeColor' => $activeColor,
-            'enPassantTarget' => $enPassantTarget,
-            'halfmoveClock' => $halfmoveClock,
+            'trait' => $activeColor === 'w' ? Color::WHITE : Color::BLACK,
+            'enPassant' => $enPassantTarget === '-' ? null : Pos::fromString($enPassantTarget),
+            'ply' => intval($halfmoveClock),
+            'fullmove' => intval($fullmoveNumber)
         ];
     }
 }
