@@ -13,19 +13,20 @@ use App\Service\Display;
 
 Display::clearScreen();
 
+### Menu
+
 echo 'PHP Chess' . PHP_EOL;
 echo '1. Play' . PHP_EOL;
 echo '2. Load from FEN' . PHP_EOL;
 echo '3. Exit' . PHP_EOL;
 
 $input = readline('Choose an option: ');
-$board = Board::of(Fen::STANDARD->value);
 
 while (true) {
     try {
         switch ($input) {
             case '1':
-                $engine = Engine::of($board);
+                $engine = Engine::of(Board::of(Fen::STANDARD->value));
                 break 2;
             case '2':
                 $fen = readline('Enter FEN: ');
@@ -47,6 +48,8 @@ while (true) {
 }
 
 Display::clearScreen();
+
+### Game loop
 
 while (true) {
     try {
