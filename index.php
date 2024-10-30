@@ -7,8 +7,10 @@ require './vendor/autoload.php';
 use App\Engine\Engine;
 use App\Exception\IllegalMove;
 use App\Game\Board;
+use App\Game\Element\Meta\Color;
 use App\Game\Rules\GameStatus;
 use App\Notation\Fen;
+use App\Notation\FenExtractor;
 use App\Service\Display;
 
 Display::clearScreen();
@@ -20,23 +22,44 @@ echo '1. Play' . PHP_EOL;
 echo '2. Load from FEN' . PHP_EOL;
 echo '3. Exit' . PHP_EOL;
 
-$input = readline('Choose an option: ');
-
 while (true) {
+    $input = readline('Choose an option (1|2|3): ');
+
     try {
         switch ($input) {
             case '1':
-                $engine = Engine::of(Board::of(Fen::STANDARD->value));
+                $properties = FenExtractor::properties(Fen::STANDARD->value);
+                $engine = Engine::of(
+                    Board::of(
+                        $properties['pieces'],
+                        Color::WHITE,
+                        null,
+                        0,
+                        fullmoveNumber: 1
+                    )
+                );
                 break 2;
             case '2':
                 $fen = readline('Enter FEN: ');
-                $engine = Engine::of(Board::of($fen));
+                if (!FenExtractor::validate($fen)) {
+                    throw new InvalidArgumentException('Invalid FEN provided');
+                }
+
+                $properties = FenExtractor::properties(Fen::STANDARD->value);
+                $engine = Engine::of(
+                    Board::of(
+                        $properties['pieces'],
+                        $properties['trait'],
+                        $properties['enPassant'],
+                        $properties['halfmove'],
+                        $properties['fullmove']
+                    )
+                );
                 break 2;
             case '3':
                 exit(0);
             default:
-                echo 'Invalid option' . PHP_EOL;
-                break;
+                throw new InvalidArgumentException('Invalid option');
         }
     } catch (InvalidArgumentException $e) {
         echo 'Warning : ' . $e->getMessage() . PHP_EOL;
