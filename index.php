@@ -45,7 +45,7 @@ while (true) {
                     throw new InvalidArgumentException('Invalid FEN provided');
                 }
 
-                $properties = FenExtractor::properties(Fen::STANDARD->value);
+                $properties = FenExtractor::properties($fen);
                 $engine = Engine::of(
                     Board::of(
                         $properties['pieces'],
