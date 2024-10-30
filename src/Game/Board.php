@@ -47,6 +47,8 @@ final class Board
 
     /**
      * Initialize the board with the standard chess starting position or the given positions
+     *
+     * @param array<Piece|null>|null $positions
      */
     public function init(?array $positions = null): void
     {
