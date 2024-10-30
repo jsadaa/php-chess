@@ -2,7 +2,7 @@
 
 namespace App\Game\Element\Meta;
 
-enum Coordinates
+class Coordinates
 {
     public const array ROOK_MOVES = [
         -10, 10, -1, 1
