@@ -24,21 +24,29 @@ final class Board
     private array $squareCases;
     private Color $currentTrait;
     private ?Pos $enPassant;
-    private int $ply;
+    private int $halfmoveClock;
+    private int $fullmoveNumber;
 
-    private function __construct(array $pieces, Color $activeColor, ?Pos $enPassantTarget, int $halfmoveClock)
+    private function __construct(array $pieces, Color $activeColor, ?Pos $enPassantTarget, int $halfmoveClock, int $fullmoveNumber)
     {
         $this->squareCases = $pieces;
         $this->currentTrait = $activeColor;
         $this->enPassant = $enPassantTarget;
-        $this->ply = $halfmoveClock;
+        $this->halfmoveClock = $halfmoveClock;
+        $this->fullmoveNumber = $fullmoveNumber;
 
         return $this;
     }
 
-    public static function of(array $pieces, Color $activeColor, ?Pos $enPassantTarget, int $halfmoveClock): self
+    public static function of(
+        array $pieces,
+        Color $activeColor,
+        ?Pos $enPassantTarget,
+        int $halfmoveClock,
+        int $fullmoveNumber
+    ): Board
     {
-        return new self($pieces, $activeColor, $enPassantTarget, $halfmoveClock);
+        return new self($pieces, $activeColor, $enPassantTarget, $halfmoveClock, $fullmoveNumber);
     }
 
     public function __clone()
@@ -58,7 +66,11 @@ final class Board
     public function changeTrait(): void
     {
         $this->currentTrait = $this->currentTrait->opponent();
-        $this->ply++;
+        $this->halfmoveClock++;
+
+        if ($this->halfmoveClock % 2 === 0) {
+            $this->fullmoveNumber++;
+        }
     }
 
     /**
@@ -75,21 +87,25 @@ final class Board
         $nextPos = $move->to();
 
         $playingPiece = $this->getPieceAt($startPos);
-        //$takenPiece = $this->getPieceAt($nextPos);
+        $takenPiece = $this->getPieceAt($nextPos);
 
         $playingPiece = $this->setPieceAt($nextPos, $playingPiece);
         $this->setPieceAt($startPos, null);
 
+        if ($takenPiece !== null) {
+            $this->halfmoveClock = 0;
+        }
+
         # PAWN EN PASSANT RULES
 
         if ($playingPiece instanceof Pawn) {
+            $this->halfmoveClock = 0;
             $currentColor = $playingPiece->color();
             $direction = $currentColor->is(Color::WHITE) ? -8 : 8;
 
             // Remove the opponent pawn if the move is an en passant
             if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
                 $opponentPawnPos = $nextPos->add(-$direction);
-                //$takenPiece = $this->getPieceAt($opponentPawnPos);
                 $this->setPieceAt($opponentPawnPos, null);
             }
 
@@ -640,6 +656,6 @@ final class Board
 
         $this->currentTrait = $copy->currentTrait;
         $this->enPassant = $copy->enPassant;
-        $this->ply = $copy->ply;
+        $this->halfmoveClock = $copy->halfmoveClock;
     }
 }
