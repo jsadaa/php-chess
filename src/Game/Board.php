@@ -46,11 +46,11 @@ final class Board
     }
 
     /**
-     * Initialize the board with the standard chess starting position
+     * Initialize the board with the standard chess starting position or the given positions
      */
-    public function init(): void
+    public function init(?array $positions = null): void
     {
-        $this->squareCases = [
+        $this->squareCases = is_null($positions) ? [
             Rook::new(Color::BLACK, Pos::A8),
             Knight::new(Color::BLACK, Pos::B8),
             Bishop::new(Color::BLACK, Pos::C8),
@@ -87,7 +87,7 @@ final class Board
             Bishop::new(Color::WHITE, Pos::F1),
             Knight::new(Color::WHITE, Pos::G1),
             Rook::new(Color::WHITE, Pos::H1),
-        ];
+        ] : $positions;
     }
 
     /**
