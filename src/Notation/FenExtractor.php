@@ -141,23 +141,27 @@ final readonly class FenExtractor
         $kings = array_filter($pieces, fn($piece) => $piece instanceof King);
 
         if (!str_contains($castlingAvailability, 'K')) {
-            $whiteKing = array_filter($kings, fn($king) => $king->color() === Color::WHITE)[0];
-            $whiteKing->firstMove();
+            $whiteKing = array_filter($kings, fn($king) => $king->color() === Color::WHITE);
+            $whiteKing = array_values($whiteKing)[0] ?? null;
+            $whiteKing?->firstMove();
         }
 
         if (!str_contains($castlingAvailability, 'Q')) {
-            $whiteQueenRook = array_filter($rooks, fn($rook) => $rook->color() === Color::WHITE && $rook->position()->file() === 'a')[0];
-            $whiteQueenRook->firstMove();
+            $whiteQueenRook = array_filter($rooks, fn($rook) => $rook->color() === Color::WHITE && $rook->position()->file() === 'a');
+            $whiteQueenRook = array_values($whiteQueenRook)[0] ?? null;
+            $whiteQueenRook?->firstMove();
         }
 
         if (!str_contains($castlingAvailability, 'k')) {
-            $blackKing = array_filter($kings, fn($king) => $king->color() === Color::BLACK)[0];
-            $blackKing->firstMove();
+            $blackKing = array_filter($kings, fn($king) => $king->color() === Color::BLACK);
+            $blackKing = array_values($blackKing)[0] ?? null;
+            $blackKing?->firstMove();
         }
 
         if (!str_contains($castlingAvailability, 'q')) {
-            $blackQueenRook = array_filter($rooks, fn($rook) => $rook->color() === Color::BLACK && $rook->position()->file() === 'a')[0];
-            $blackQueenRook->firstMove();
+            $blackQueenRook = array_filter($rooks, fn($rook) => $rook->color() === Color::BLACK && $rook->position()->file() === 'a');
+            $blackQueenRook = array_values($blackQueenRook)[0] ?? null;
+            $blackQueenRook?->firstMove();
         }
 
         return [
