@@ -87,7 +87,7 @@ while (true) {
         }
 
         Display::clearScreen();
-        $res = $engine->userMove($input);
+        $res = $engine->makeMove($input);
 
         switch ($res) {
             case GameStatus::WHITE_MATES:
