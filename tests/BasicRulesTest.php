@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Engine\Engine;
+use App\Exception\IllegalMove;
 use App\Game\Board;
 use App\Game\Element\Meta\Color;
 use App\Game\Element\Meta\Pos;
@@ -542,5 +543,200 @@ class BasicRulesTest extends TestCase
         $this->assertTrue($taken->color()->is(Color::BLACK));
         $this->assertTrue($playing->position()->isAt(Pos::E3));
         $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+    }
+
+    public function testKingCastlingKingSide()
+    {
+        $fen = 'rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+        $move = 'e1g1';
+
+        $valid = FenExtractor::validate($fen);
+        $this->assertTrue($valid);
+
+        $properties = FenExtractor::properties($fen);
+        $engine = Engine::of(
+            Board::of(
+                $properties['pieces'],
+                $properties['trait'],
+                $properties['enPassant'],
+                $properties['halfmove'],
+                $properties['fullmove']
+            )
+        );
+
+        $res = $engine->userMove($move);
+        $this->assertSame(GameStatus::CONTINUE, $res);
+
+        $last = $engine
+            ->board()
+            ->history()
+            ->last();
+
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+        $rook = $engine->board()->getPieceAt(Pos::F1);
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof King);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->position()->isAt(Pos::G1));
+        $this->assertTrue($rook instanceof Rook);
+        $this->assertTrue($rook->color()->is(Color::WHITE));
+        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+    }
+
+    public function testKingCastlingQueenSide()
+    {
+        $fen = 'r3kbnr/pppqpppp/2n5/3p4/3P4/2N5/PPPQPPPP/R3KBNR b KQkq - 4 4';
+        $move = 'e8c8';
+
+        $valid = FenExtractor::validate($fen);
+        $this->assertTrue($valid);
+
+        $properties = FenExtractor::properties($fen);
+        $engine = Engine::of(
+            Board::of(
+                $properties['pieces'],
+                $properties['trait'],
+                $properties['enPassant'],
+                $properties['halfmove'],
+                $properties['fullmove']
+            )
+        );
+
+        $res = $engine->userMove($move);
+        $this->assertSame(GameStatus::CONTINUE, $res);
+
+        $last = $engine
+            ->board()
+            ->history()
+            ->last();
+
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+        $rook = $engine->board()->getPieceAt(Pos::D8);
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof King);
+        $this->assertTrue($playing->color()->is(Color::BLACK));
+        $this->assertTrue($playing->position()->isAt(Pos::C8));
+        $this->assertTrue($rook instanceof Rook);
+        $this->assertTrue($rook->color()->is(Color::BLACK));
+        $this->assertTrue($engine->board()->currentTrait()->is(Color::WHITE));
+    }
+
+    public function testCheck()
+    {
+        $fen = 'rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3';
+        $move = 'f1b5';
+
+        $valid = FenExtractor::validate($fen);
+        $this->assertTrue($valid);
+
+        $properties = FenExtractor::properties($fen);
+        $engine = Engine::of(
+            Board::of(
+                $properties['pieces'],
+                $properties['trait'],
+                $properties['enPassant'],
+                $properties['halfmove'],
+                $properties['fullmove']
+            )
+        );
+
+        $res = $engine->userMove($move);
+        $this->assertSame(GameStatus::CONTINUE, $res);
+
+        $last = $engine
+            ->board()
+            ->history()
+            ->last();
+
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof Bishop);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->position()->isAt(Pos::B5));
+        $this->assertTrue($engine->board()->kingIsInCheck(Color::BLACK));
+
+        $this->expectException(IllegalMove::class);
+
+        $engine->userMove('a7a6');
+    }
+
+    public function testCheckMate()
+    {
+        $fen = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4';
+        $move = 'h5f7';
+
+        $valid = FenExtractor::validate($fen);
+        $this->assertTrue($valid);
+
+        $properties = FenExtractor::properties($fen);
+        $engine = Engine::of(
+            Board::of(
+                $properties['pieces'],
+                $properties['trait'],
+                $properties['enPassant'],
+                $properties['halfmove'],
+                $properties['fullmove']
+            )
+        );
+
+        $res = $engine->userMove($move);
+        $this->assertSame(GameStatus::WHITE_MATES, $res);
+
+        $last = $engine
+            ->board()
+            ->history()
+            ->last();
+
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertTrue($taken instanceof Pawn);
+        $this->assertTrue($playing instanceof Queen);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->position()->isAt(Pos::F7));
+        $this->assertTrue($engine->board()->kingIsInCheck(Color::BLACK));
+    }
+
+    public function testStaleMate()
+    {
+        error_reporting(E_ALL);
+        $fen = '5k2/8/5K2/8/8/7Q/B7/8 w - - 0 1';
+        $move = 'h3h5';
+
+        $valid = FenExtractor::validate($fen);
+        $this->assertTrue($valid);
+
+        $properties = FenExtractor::properties($fen);
+        $engine = Engine::of(
+            Board::of(
+                $properties['pieces'],
+                $properties['trait'],
+                $properties['enPassant'],
+                $properties['halfmove'],
+                $properties['fullmove']
+            )
+        );
+
+        $res = $engine->userMove($move);
+        $this->assertSame(GameStatus::STALEMATE, $res);
+
+        $last = $engine
+            ->board()
+            ->history()
+            ->last();
+
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof Queen);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->position()->isAt(Pos::H5));
     }
 }
