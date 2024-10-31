@@ -4,6 +4,11 @@ This is a simple chess engine written in PHP.
 
 It is partially based on the [Python Chess Engine by Tazeg](https://github.com/Tazeg/JePyChess), but with a different architecture.
 
+## Prerequisites
+
+- PHP >= 8.0
+- Composer
+
 ## Usage
 
 There's two ways to use this engine:
@@ -24,10 +29,23 @@ php chess.php
 The engine is built around the Engine and Board classes. You can use the Engine class to make moves and get the current board state.
 
 ```php
-require 'Engine.php';
+require_once 'vendor/autoload.php';
+
+$fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'; // or pass Fen::STANDARD->value for the standard starting position
+if (!FenExtractor::validate($fen)) {
+    throw new \InvalidArgumentException('Invalid FEN');
+}
+
+$properties = FenExtractor::properties($fen);
 
 $engine = Engine::of(
-    Board::of('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1') // or pass Fen::STANDARD->value for the standard starting position
+    Board::of(
+        $properties['pieces'],
+        $properties['trait'],
+        $properties['enPassant'],
+        $properties['halfmove'],
+        $properties['fullmove']
+    )
 );
 
 $engine->makeMove('e2e4');
