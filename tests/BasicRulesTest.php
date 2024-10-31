@@ -42,9 +42,12 @@ class BasicRulesTest extends TestCase
             ->history()
             ->last();
 
-        $this->assertNull($last->capturedPiece());
-        $this->assertTrue($last->playingPiece() instanceof Pawn);
-        $this->assertTrue($last->playingPiece()->color()->name === Color::WHITE->name);
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof Pawn);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
     }
 
     public function testPawnCaptures()
@@ -69,15 +72,18 @@ class BasicRulesTest extends TestCase
         $res = $engine->userMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
-        $taken = $engine
+        $last = $engine
             ->board()
             ->history()
-            ->last()
-            ->capturedPiece();
+            ->last();
 
-        $this->assertNotNull($taken);
-        $this->assertSame(Color::BLACK->name, $taken->color()->name);
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertTrue($playing instanceof Pawn);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
+        $this->assertTrue($taken->color()->is(Color::BLACK));
     }
 
     public function testPawnCapturesEnPassant()
@@ -102,15 +108,18 @@ class BasicRulesTest extends TestCase
         $res = $engine->userMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
-        $taken = $engine
+        $last = $engine
             ->board()
             ->history()
-            ->last()
-            ->capturedPiece();
+            ->last();
 
-        $this->assertNotNull($taken);
-        $this->assertSame(Color::BLACK->name, $taken->color()->name);
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertTrue($playing instanceof Pawn);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
+        $this->assertTrue($taken->color()->is(Color::BLACK));
     }
 
     public function testPawnPromotion()
@@ -135,14 +144,18 @@ class BasicRulesTest extends TestCase
         $res = $engine->userMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
-        $promotion = $engine
+        $last = $engine
             ->board()
             ->history()
-            ->last()
-            ->promotion();
+            ->last();
 
-        $this->assertNotNull($promotion);
+        $playing = $last->playingPiece();
+        $promotion = $last->promotion();
+
+        $this->assertTrue($playing instanceof Pawn);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($promotion instanceof Queen);
+        $this->assertTrue($promotion->color()->is(Color::WHITE));
     }
 
     public function testKnightMove()
@@ -172,9 +185,12 @@ class BasicRulesTest extends TestCase
             ->history()
             ->last();
 
-        $this->assertNull($last->capturedPiece());
-        $this->assertTrue($last->playingPiece() instanceof Knight);
-        $this->assertTrue($last->playingPiece()->color()->name === Color::WHITE->name);
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof Knight);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
     }
 
     public function testKnightCaptures()
@@ -199,15 +215,18 @@ class BasicRulesTest extends TestCase
         $res = $engine->userMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
-        $taken = $engine
+        $last = $engine
             ->board()
             ->history()
-            ->last()
-            ->capturedPiece();
+            ->last();
 
-        $this->assertNotNull($taken);
-        $this->assertSame(Color::BLACK->name, $taken->color()->name);
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertTrue($playing instanceof Knight);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
+        $this->assertTrue($taken->color()->is(Color::BLACK));
     }
 
     public function testBishopMove()
@@ -237,9 +256,12 @@ class BasicRulesTest extends TestCase
             ->history()
             ->last();
 
-        $this->assertNull($last->capturedPiece());
-        $this->assertTrue($last->playingPiece() instanceof Bishop);
-        $this->assertTrue($last->playingPiece()->color()->name === Color::WHITE->name);
+        $playing = $last->playingPiece();
+        $taken = $last->capturedPiece();
+
+        $this->assertNull($taken);
+        $this->assertTrue($playing instanceof Bishop);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
     }
 
     public function testBishopCaptures()
@@ -267,11 +289,14 @@ class BasicRulesTest extends TestCase
         $taken = $engine
             ->board()
             ->history()
-            ->last()
-            ->capturedPiece();
+            ->last();
 
-        $this->assertNotNull($taken);
-        $this->assertSame(Color::BLACK->name, $taken->color()->name);
+        $playing = $taken->playingPiece();
+        $taken = $taken->capturedPiece();
+
+        $this->assertTrue($playing instanceof Bishop);
+        $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
+        $this->assertTrue($taken->color()->is(Color::BLACK));
     }
 }
