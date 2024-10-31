@@ -33,7 +33,7 @@ final readonly class Engine
      * @throws IllegalMove If the move is illegal
      * @throws Exception
      */
-    public function userMove(string $arg): GameStatus
+    public function makeMove(string $arg): GameStatus
     {
         $boardCopy = clone $this->board();
 
