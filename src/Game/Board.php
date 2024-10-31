@@ -198,7 +198,7 @@ final class Board
      * @param Pos $pos
      * @return Piece|null
      */
-    private function getPieceAt(Pos $pos): ?Piece
+    public function getPieceAt(Pos $pos): ?Piece
     {
         return $this->squareCases[$pos->value];
     }
@@ -253,7 +253,6 @@ final class Board
      *
      * @param Color $color
      * @return bool
-     * @throws Exception
      */
     public function kingIsInCheck(Color $color): bool
     {
@@ -261,10 +260,6 @@ final class Board
             $this->squareCases(),
             fn(Piece|null $piece) => $piece instanceof King && $piece->color()->is($color)
         );
-
-        if (count($king) === 0) {
-            throw new Exception($color->name . " king not found");
-        }
 
         $kingPos = array_values($king)[0]->position();
 
