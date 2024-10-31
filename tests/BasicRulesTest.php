@@ -38,7 +38,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -75,7 +75,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -113,7 +113,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -151,7 +151,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -189,7 +189,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -226,7 +226,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -264,7 +264,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -301,7 +301,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
@@ -339,7 +339,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -376,7 +376,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
@@ -414,7 +414,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -451,7 +451,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
@@ -489,7 +489,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -526,7 +526,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
@@ -564,7 +564,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -604,7 +604,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -644,7 +644,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
@@ -663,7 +663,7 @@ class BasicRulesTest extends TestCase
 
         $this->expectException(IllegalMove::class);
 
-        $engine->userMove('a7a6');
+        $engine->makeMove('a7a6');
     }
 
     public function testCheckMate()
@@ -685,7 +685,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::WHITE_MATES, $res);
 
         $last = $engine
@@ -723,7 +723,7 @@ class BasicRulesTest extends TestCase
             )
         );
 
-        $res = $engine->userMove($move);
+        $res = $engine->makeMove($move);
         $this->assertSame(GameStatus::STALEMATE, $res);
 
         $last = $engine
