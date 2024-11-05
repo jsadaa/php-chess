@@ -167,7 +167,7 @@ final readonly class Rules
     /**
      * Return the list of moves for a given piece that can move in a rectilinear way (rook, bishop, queen)
      *
-     * @param Board
+     * @param Board $board
      * @param int[] $movesCoords The list of board coordinates to check
      * @param Piece $piece The piece to move
      * @return array<Move>
