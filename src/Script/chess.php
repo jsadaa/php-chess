@@ -7,7 +7,7 @@ require './vendor/autoload.php';
 use App\Engine\Engine;
 use App\Exception\IllegalMove;
 use App\Game\Board;
-use App\Game\Element\Meta\Color;
+use App\Game\Meta\Color;
 use App\Game\Rules\GameStatus;
 use App\Notation\Fen;
 use App\Notation\FenExtractor;
@@ -35,7 +35,7 @@ while (true) {
                         Color::WHITE,
                         null,
                         0,
-                        fullmoveNumber: 1
+                        1
                     )
                 );
                 break 2;

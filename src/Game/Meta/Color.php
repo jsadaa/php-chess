@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Game\Element\Meta;
+namespace App\Game\Meta;
 
 enum Color
 {

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Game;
 
 use App\Engine\History\Record;
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Pos;
-use App\Game\Element\Piece\King;
-use App\Game\Element\Piece\Pawn;
-use App\Game\Element\Piece\Piece;
+use App\Game\Meta\Color;
+use App\Game\Meta\Pos;
+use App\Game\Piece\King;
+use App\Game\Piece\Pawn;
+use App\Game\Piece\Piece;
 use App\Game\Rules\Castle;
 
 final class Board
@@ -221,8 +221,7 @@ final class Board
         ?Pos  $enPassantTarget,
         int   $halfmoveClock,
         int   $fullmoveNumber
-    ): Board
-    {
+    ): Board {
         return new self($pieces, $activeColor, $enPassantTarget, $halfmoveClock, $fullmoveNumber);
     }
 

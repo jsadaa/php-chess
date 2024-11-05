@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Game\Element\Meta;
+namespace App\Game\Meta;
 
-use App\Game\Element\Piece\Bishop;
-use App\Game\Element\Piece\King;
-use App\Game\Element\Piece\Knight;
-use App\Game\Element\Piece\Pawn;
-use App\Game\Element\Piece\Queen;
-use App\Game\Element\Piece\Rook;
+use App\Game\Piece\Bishop;
+use App\Game\Piece\King;
+use App\Game\Piece\Knight;
+use App\Game\Piece\Pawn;
+use App\Game\Piece\Queen;
+use App\Game\Piece\Rook;
 
 enum PieceType: string
 {

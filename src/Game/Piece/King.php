@@ -2,20 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Game\Element\Piece;
+namespace App\Game\Piece;
 
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Pos;
+use App\Game\Meta\Color;
+use App\Game\Meta\Pos;
 
-final class Rook implements Piece
+final class King implements Piece
 {
     private function __construct(
         private readonly Color $color,
         private Pos $pos,
-        private readonly int $value = 5,
+        private readonly int $value = 0,
         private bool $hasMoved = false,
-    )
-    {
+    ) {
     }
 
     public static function new(Color $color, Pos $pos): self

@@ -5,14 +5,14 @@ declare(strict_types=1);
 use App\Engine\Engine;
 use App\Exception\IllegalMove;
 use App\Game\Board;
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Pos;
-use App\Game\Element\Piece\Bishop;
-use App\Game\Element\Piece\King;
-use App\Game\Element\Piece\Knight;
-use App\Game\Element\Piece\Pawn;
-use App\Game\Element\Piece\Queen;
-use App\Game\Element\Piece\Rook;
+use App\Game\Meta\Color;
+use App\Game\Meta\Pos;
+use App\Game\Piece\Bishop;
+use App\Game\Piece\King;
+use App\Game\Piece\Knight;
+use App\Game\Piece\Pawn;
+use App\Game\Piece\Queen;
+use App\Game\Piece\Rook;
 use App\Game\Rules\GameStatus;
 use App\Notation\FenExtractor;
 use PHPUnit\Framework\TestCase;
@@ -686,7 +686,6 @@ class BasicRulesTest extends TestCase
 
     public function testStaleMate()
     {
-        error_reporting(E_ALL);
         $fen = '5k2/8/5K2/8/8/7Q/B7/8 w - - 0 1';
         $move = 'h3h5';
 

@@ -3,8 +3,8 @@
 namespace App\Tool;
 
 use App\Game\Board;
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Piece\Piece;
+use App\Game\Meta\Color;
+use App\Game\Piece\Piece;
 
 final readonly class Display
 {

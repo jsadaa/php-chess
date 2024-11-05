@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Notation;
 
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Pos;
-use App\Game\Element\Piece\Bishop;
-use App\Game\Element\Piece\King;
-use App\Game\Element\Piece\Knight;
-use App\Game\Element\Piece\Pawn;
-use App\Game\Element\Piece\Piece;
-use App\Game\Element\Piece\Queen;
-use App\Game\Element\Piece\Rook;
+use App\Game\Meta\Color;
+use App\Game\Meta\Pos;
+use App\Game\Piece\Bishop;
+use App\Game\Piece\King;
+use App\Game\Piece\Knight;
+use App\Game\Piece\Pawn;
+use App\Game\Piece\Piece;
+use App\Game\Piece\Queen;
+use App\Game\Piece\Rook;
 
 final readonly class FenExtractor
 {
@@ -137,11 +137,11 @@ final readonly class FenExtractor
             }
         }
 
-        $rooks = array_filter($pieces, fn($piece) => $piece instanceof Rook);
-        $kings = array_filter($pieces, fn($piece) => $piece instanceof King);
+        $rooks = array_filter($pieces, fn ($piece) => $piece instanceof Rook);
+        $kings = array_filter($pieces, fn ($piece) => $piece instanceof King);
 
         if (!str_contains($castlingAvailability, 'K')) {
-            $whiteKing = array_filter($kings, fn(Piece|null $king) => $king->color() === Color::WHITE);
+            $whiteKing = array_filter($kings, fn (Piece|null $king) => $king->color() === Color::WHITE);
             $whiteKing = array_values($whiteKing)[0] ?? null;
             $whiteKing?->firstMove();
         }
@@ -149,14 +149,14 @@ final readonly class FenExtractor
         if (!str_contains($castlingAvailability, 'Q')) {
             $whiteQueenRook = array_filter(
                 $rooks,
-                fn(Piece|null $rook) => $rook->color()->match(Color::WHITE) && $rook->position()->match(Pos::A1)
+                fn (Piece|null $rook) => $rook->color()->match(Color::WHITE) && $rook->position()->match(Pos::A1)
             );
             $whiteQueenRook = array_values($whiteQueenRook)[0] ?? null;
             $whiteQueenRook?->firstMove();
         }
 
         if (!str_contains($castlingAvailability, 'k')) {
-            $blackKing = array_filter($kings, fn(Piece|null $king) => $king->color() === Color::BLACK);
+            $blackKing = array_filter($kings, fn (Piece|null $king) => $king->color() === Color::BLACK);
             $blackKing = array_values($blackKing)[0] ?? null;
             $blackKing?->firstMove();
         }
@@ -164,7 +164,7 @@ final readonly class FenExtractor
         if (!str_contains($castlingAvailability, 'q')) {
             $blackQueenRook = array_filter(
                 $rooks,
-                fn(Piece|null $rook) => $rook->color()->match(Color::BLACK) && $rook->position()->match(Pos::A8)
+                fn (Piece|null $rook) => $rook->color()->match(Color::BLACK) && $rook->position()->match(Pos::A8)
             );
             $blackQueenRook = array_values($blackQueenRook)[0] ?? null;
             $blackQueenRook?->firstMove();

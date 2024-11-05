@@ -2,8 +2,8 @@
 
 namespace App\Engine\History;
 
-use App\Game\Element\Meta\Pos;
-use App\Game\Element\Piece\Piece;
+use App\Game\Meta\Pos;
+use App\Game\Piece\Piece;
 
 class Record
 {

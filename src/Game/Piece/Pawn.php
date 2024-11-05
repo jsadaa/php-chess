@@ -1,19 +1,21 @@
 <?php
 
-namespace App\Game\Element\Piece;
+declare(strict_types=1);
 
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Pos;
+namespace App\Game\Piece;
 
-final class Knight implements Piece
+use App\Game\Meta\Color;
+use App\Game\Meta\PieceType;
+use App\Game\Meta\Pos;
+
+final class Pawn implements Piece
 {
     private function __construct(
         private readonly Color $color,
         private Pos $pos,
-        private readonly int $value = 3,
+        private readonly int $value = 1,
         private bool $hasMoved = false,
-    )
-    {
+    ) {
     }
 
     public static function new(Color $color, Pos $pos): self
@@ -55,5 +57,16 @@ final class Knight implements Piece
         $this->hasMoved = true;
 
         return $this;
+    }
+
+    public function promoteTo(PieceType $type): Queen|Knight|Bishop|Rook
+    {
+        return match ($type) {
+            PieceType::QUEEN => Queen::new($this->color, $this->pos),
+            PieceType::KNIGHT => Knight::new($this->color, $this->pos),
+            PieceType::BISHOP => Bishop::new($this->color, $this->pos),
+            PieceType::ROOK => Rook::new($this->color, $this->pos),
+            default => throw new \InvalidArgumentException('Invalid piece type for pawn promotion. detected: ' . $type->value)
+        };
     }
 }

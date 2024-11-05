@@ -3,18 +3,18 @@
 namespace App\Game\Rules;
 
 use App\Game\Board;
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Coordinates;
-use App\Game\Element\Meta\PieceType;
-use App\Game\Element\Meta\Pos;
-use App\Game\Element\Piece\Bishop;
-use App\Game\Element\Piece\King;
-use App\Game\Element\Piece\Knight;
-use App\Game\Element\Piece\Pawn;
-use App\Game\Element\Piece\Piece;
-use App\Game\Element\Piece\Queen;
-use App\Game\Element\Piece\Rook;
+use App\Game\Meta\Color;
+use App\Game\Meta\Coordinates;
+use App\Game\Meta\PieceType;
+use App\Game\Meta\Pos;
 use App\Game\Move;
+use App\Game\Piece\Bishop;
+use App\Game\Piece\King;
+use App\Game\Piece\Knight;
+use App\Game\Piece\Pawn;
+use App\Game\Piece\Piece;
+use App\Game\Piece\Queen;
+use App\Game\Piece\Rook;
 
 final readonly class Rules
 {
@@ -352,7 +352,7 @@ final readonly class Rules
         $opponent = $color->opponent();
         $movesList = $this->movesListOf($board, $opponent, false);
 
-        if ($side->is(Castle::KING_SIDE)) {
+        if ($side->match(Castle::KING_SIDE)) {
             $kingSideRookPos = $color->match(Color::WHITE) ? Pos::H1 : Pos::H8;
             $kingSideRook = $board->getPieceAt($kingSideRookPos);
 

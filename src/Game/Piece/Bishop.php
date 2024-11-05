@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Game\Element\Piece;
+namespace App\Game\Piece;
 
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\Pos;
+use App\Game\Meta\Color;
+use App\Game\Meta\Pos;
 
 final class Bishop implements Piece
 {
@@ -14,8 +14,7 @@ final class Bishop implements Piece
         private Pos $pos,
         private readonly int $value = 3,
         private bool $hasMoved = false,
-    )
-    {
+    ) {
     }
 
     public static function new(Color $color, Pos $pos): self

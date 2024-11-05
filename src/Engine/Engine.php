@@ -7,9 +7,9 @@ namespace App\Engine;
 use App\Engine\History\History;
 use App\Exception\IllegalMove;
 use App\Game\Board;
-use App\Game\Element\Meta\Color;
-use App\Game\Element\Meta\PieceType;
-use App\Game\Element\Meta\Pos;
+use App\Game\Meta\Color;
+use App\Game\Meta\PieceType;
+use App\Game\Meta\Pos;
 use App\Game\Move;
 use App\Game\Rules\GameStatus;
 use App\Game\Rules\Rules;
@@ -21,8 +21,7 @@ final readonly class Engine
         private Board   $board,
         private Rules   $rules,
         private History $history,
-    )
-    {
+    ) {
     }
 
     public static function of(Board $board): Engine
@@ -48,7 +47,7 @@ final readonly class Engine
         $possibleMoves = $this->rules()->movesListOf($this->board(), $this->board()->currentTrait());
         $search = array_filter(
             $possibleMoves,
-            fn(Move $move) => $move->match($userMove)
+            fn (Move $move) => $move->match($userMove)
         );
 
         if (count($search) === 0) {
@@ -56,7 +55,6 @@ final readonly class Engine
         }
 
         $promote = false;
-
         if ($userMove->isPromotion()) {
             $promote = true;
         }

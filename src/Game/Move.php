@@ -2,8 +2,8 @@
 
 namespace App\Game;
 
-use App\Game\Element\Meta\PieceType;
-use App\Game\Element\Meta\Pos;
+use App\Game\Meta\PieceType;
+use App\Game\Meta\Pos;
 
 final class Move
 {
@@ -11,8 +11,7 @@ final class Move
         private readonly Pos $from,
         private readonly Pos $to,
         private ?PieceType $promote
-    )
-    {
+    ) {
     }
 
     public static function new(Pos $from, Pos $to, ?PieceType $promote = null): self
