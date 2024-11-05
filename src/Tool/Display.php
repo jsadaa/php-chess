@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Service;
+namespace App\Tool;
 
 use App\Game\Board;
 use App\Game\Element\Meta\Color;

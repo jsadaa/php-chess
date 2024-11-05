@@ -5,13 +5,13 @@ namespace App\Engine\History;
 class History
 {
     /**
-     * @param Entry[] $entries
+     * @param Record[] $entries
      */
-    private array $entries;
+    private array $records;
 
     private function __construct()
     {
-        $this->entries = [];
+        $this->records = [];
     }
 
     public static function new(): History
@@ -22,27 +22,27 @@ class History
     public function __clone(): void
     {
         $entries = [];
-        foreach ($this->entries as $entry) {
+        foreach ($this->records as $entry) {
             $entries[] = clone $entry;
         }
-        $this->entries = $entries;
+        $this->records = $entries;
     }
 
-    public function add(Entry $entry): void
+    public function add(Record $record): void
     {
-        $this->entries[] = $entry;
+        $this->records[] = $record;
     }
 
     /**
-     * @return Entry[]
+     * @return Record[]
      */
-    public function entries(): array
+    public function records(): array
     {
-        return $this->entries;
+        return $this->records;
     }
 
-    public function last(): ?Entry
+    public function last(): ?Record
     {
-        return $this->entries[count($this->entries) - 1] ?? null;
+        return $this->records[count($this->records) - 1] ?? null;
     }
 }

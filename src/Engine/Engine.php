@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine;
 
+use App\Engine\History\History;
 use App\Exception\IllegalMove;
 use App\Game\Board;
 use App\Game\Element\Meta\Color;
@@ -11,18 +12,23 @@ use App\Game\Element\Meta\PieceType;
 use App\Game\Element\Meta\Pos;
 use App\Game\Move;
 use App\Game\Rules\GameStatus;
+use App\Game\Rules\Rules;
 use Exception;
 use InvalidArgumentException;
 
 final readonly class Engine
 {
-    private function __construct(private Board $board)
+    private function __construct(
+        private Board   $board,
+        private Rules   $rules,
+        private History $history,
+    )
     {
     }
 
     public static function of(Board $board): Engine
     {
-        return new self($board);
+        return new self($board, Rules::new(), History::new());
     }
 
     /**
@@ -41,7 +47,7 @@ final readonly class Engine
         $promotion = $this->extractPromotion($arg);
         $userMove->setPromotion($promotion);
 
-        $possibleMoves = $this->board()->movesListOf($this->board()->currentTrait());
+        $possibleMoves = $this->rules()->movesListOf($this->board(), $this->board()->currentTrait());
         $search = array_filter(
             $possibleMoves,
             fn(Move $move) => $move->match($userMove)
@@ -57,9 +63,9 @@ final readonly class Engine
             $promote = true;
         }
 
-        $legal = $this->board()->applyMove($userMove, $promote);
+        $record = $this->board()->applyMove($userMove, $promote);
 
-        if (!$legal) {
+        if ($this->rules()->kingIsInCheck($this->board(), $this->board()->currentTrait())) {
             $this->board()->undoMove($boardCopy);
             throw new IllegalMove(
                 'Illegal move : ' . $this->board()->currentTrait()->name . ' king is in check'
@@ -67,6 +73,7 @@ final readonly class Engine
         }
 
         $this->board()->changeTrait();
+        $this->history()->add($record);
 
         return $this->evalGameState();
     }
@@ -134,6 +141,16 @@ final readonly class Engine
         return PieceType::fromString($arg[4]);
     }
 
+    public function rules(): Rules
+    {
+        return $this->rules;
+    }
+
+    public function history(): History
+    {
+        return $this->history;
+    }
+
     /**
      * Evaluate the game state
      *
@@ -145,11 +162,11 @@ final readonly class Engine
         $boardCopy = clone $this->board();
         $canStillMove = false;
 
-        $movesList = $this->board()->movesListOf($this->board()->currentTrait());
+        $movesList = $this->rules()->movesListOf($this->board(), $this->board()->currentTrait());
 
         foreach ($movesList as $move) {
-            $legal = $this->board()->applyMove($move);
-            if ($legal) {
+            $this->board()->applyMove($move);
+            if (!$this->rules()->kingIsInCheck($this->board(), $this->board()->currentTrait())) {
                 $canStillMove = true;
                 $this->board()->undoMove($boardCopy);
                 break;
@@ -160,7 +177,7 @@ final readonly class Engine
 
         if (!$canStillMove) {
             $res = match (true) {
-                $this->board()->kingIsInCheck($this->board()->currentTrait()) =>
+                $this->rules()->kingIsInCheck($this->board(), $this->board()->currentTrait()) =>
                 $this->board()->currentTrait()->is(Color::WHITE) ?
                     GameStatus::BLACK_MATES : GameStatus::WHITE_MATES,
                 default => GameStatus::STALEMATE,

@@ -11,7 +11,7 @@ use App\Game\Element\Meta\Color;
 use App\Game\Rules\GameStatus;
 use App\Notation\Fen;
 use App\Notation\FenExtractor;
-use App\Service\Display;
+use App\Tool\Display;
 
 Display::clearScreen();
 
