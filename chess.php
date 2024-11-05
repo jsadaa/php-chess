@@ -64,9 +64,6 @@ while (true) {
     } catch (InvalidArgumentException $e) {
         echo 'Warning : ' . $e->getMessage() . PHP_EOL;
         continue;
-    } catch (Exception $e) {
-        echo 'Error: ' . $e->getMessage() . PHP_EOL;
-        exit(1);
     }
 }
 
@@ -108,8 +105,5 @@ while (true) {
     } catch (IllegalMove|InvalidArgumentException $e) {
         echo 'Warning : ' . $e->getMessage() . PHP_EOL;
         continue;
-    } catch (Exception $e) {
-        echo 'Error: ' . $e->getMessage() . PHP_EOL;
-        exit(1);
     }
 }

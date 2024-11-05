@@ -13,7 +13,6 @@ use App\Game\Element\Meta\Pos;
 use App\Game\Move;
 use App\Game\Rules\GameStatus;
 use App\Game\Rules\Rules;
-use Exception;
 use InvalidArgumentException;
 
 final readonly class Engine
@@ -37,7 +36,6 @@ final readonly class Engine
      * @param string $arg The move in UCI format
      * @return GameStatus The game status after the move
      * @throws IllegalMove If the move is illegal
-     * @throws Exception
      */
     public function makeMove(string $arg): GameStatus
     {
@@ -155,7 +153,6 @@ final readonly class Engine
      * Evaluate the game state
      *
      * @return GameStatus WHITE_MATES, BLACK_MATES, STALEMATE or CONTINUE
-     * @throws Exception
      */
     private function evalGameState(): GameStatus
     {
