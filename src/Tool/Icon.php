@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Service;
+namespace App\Tool;
 
 use App\Game\Element\Piece\Bishop;
 use App\Game\Element\Piece\King;

@@ -5,7 +5,7 @@ namespace App\Engine\History;
 use App\Game\Element\Meta\Pos;
 use App\Game\Element\Piece\Piece;
 
-class Entry
+class Record
 {
     private Pos $from;
     private Pos $to;
@@ -22,7 +22,7 @@ class Entry
         $this->promotion = $promotion;
     }
 
-    public static function of(Pos $from, Pos $to, Piece $playingPiece, ?Piece $capturedPiece, ?Piece $promotion): Entry
+    public static function of(Pos $from, Pos $to, Piece $playingPiece, ?Piece $capturedPiece, ?Piece $promotion): Record
     {
         return new self($from, $to, $playingPiece, $capturedPiece, $promotion);
     }

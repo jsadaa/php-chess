@@ -42,7 +42,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -79,7 +78,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -117,7 +115,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -155,7 +152,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -193,7 +189,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -230,7 +225,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -268,7 +262,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -305,7 +298,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -343,7 +335,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -380,7 +371,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -418,7 +408,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -455,7 +444,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -493,7 +481,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -530,7 +517,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $taken = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -568,7 +554,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -608,7 +593,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -648,7 +632,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::CONTINUE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
@@ -659,7 +642,7 @@ class BasicRulesTest extends TestCase
         $this->assertTrue($playing instanceof Bishop);
         $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($playing->position()->isAt(Pos::B5));
-        $this->assertTrue($engine->board()->kingIsInCheck(Color::BLACK));
+        $this->assertTrue($engine->rules()->kingIsInCheck($engine->board(), Color::BLACK));
 
         $this->expectException(IllegalMove::class);
 
@@ -689,18 +672,16 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::WHITE_MATES, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
         $playing = $last->playingPiece();
         $taken = $last->capturedPiece();
-
         $this->assertTrue($taken instanceof Pawn);
         $this->assertTrue($playing instanceof Queen);
         $this->assertTrue($playing->color()->is(Color::WHITE));
         $this->assertTrue($playing->position()->isAt(Pos::F7));
-        $this->assertTrue($engine->board()->kingIsInCheck(Color::BLACK));
+        $this->assertTrue($engine->rules()->kingIsInCheck($engine->board(), Color::BLACK));
     }
 
     public function testStaleMate()
@@ -727,7 +708,6 @@ class BasicRulesTest extends TestCase
         $this->assertSame(GameStatus::STALEMATE, $res);
 
         $last = $engine
-            ->board()
             ->history()
             ->last();
 
