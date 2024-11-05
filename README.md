@@ -21,7 +21,7 @@ There's two ways to use this engine:
 To use the engine as a console application, you can run the `chess.php` file from the command line and follow the instructions.
 
 ```bash
-php chess.php
+php src/Script/chess.php
 ```
 
 ### Library
