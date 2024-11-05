@@ -149,7 +149,7 @@ final readonly class FenExtractor
         if (!str_contains($castlingAvailability, 'Q')) {
             $whiteQueenRook = array_filter(
                 $rooks,
-                fn(Piece|null $rook) => $rook->color()->is(Color::WHITE) && $rook->position()->isAt(Pos::A1)
+                fn(Piece|null $rook) => $rook->color()->match(Color::WHITE) && $rook->position()->match(Pos::A1)
             );
             $whiteQueenRook = array_values($whiteQueenRook)[0] ?? null;
             $whiteQueenRook?->firstMove();
@@ -164,7 +164,7 @@ final readonly class FenExtractor
         if (!str_contains($castlingAvailability, 'q')) {
             $blackQueenRook = array_filter(
                 $rooks,
-                fn(Piece|null $rook) => $rook->color()->is(Color::BLACK) && $rook->position()->isAt(Pos::A8)
+                fn(Piece|null $rook) => $rook->color()->match(Color::BLACK) && $rook->position()->match(Pos::A8)
             );
             $blackQueenRook = array_values($blackQueenRook)[0] ?? null;
             $blackQueenRook?->firstMove();

@@ -47,8 +47,8 @@ final class Move
 
     public function match(Move $move): bool
     {
-        return $move->from()->isAt($this->from) &&
-            $move->to()->isAt($this->to) &&
+        return $move->from()->match($this->from) &&
+            $move->to()->match($this->to) &&
             $move->isPromotion() === $this->isPromotion();
     }
 }

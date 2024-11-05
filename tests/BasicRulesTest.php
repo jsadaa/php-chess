@@ -50,9 +50,9 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Pawn);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::E4));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::E4));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testPawnCaptures()
@@ -85,11 +85,11 @@ class BasicRulesTest extends TestCase
         $taken = $last->capturedPiece();
 
         $this->assertTrue($playing instanceof Pawn);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::D5));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::D5));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testPawnCapturesEnPassant()
@@ -122,11 +122,11 @@ class BasicRulesTest extends TestCase
         $taken = $last->capturedPiece();
 
         $this->assertTrue($playing instanceof Pawn);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::E6));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::E6));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testPawnPromotion()
@@ -159,11 +159,11 @@ class BasicRulesTest extends TestCase
         $promotion = $last->promotion();
 
         $this->assertTrue($playing instanceof Pawn);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($promotion instanceof Queen);
-        $this->assertTrue($promotion->color()->is(Color::WHITE));
-        $this->assertTrue($promotion->position()->isAt(Pos::B8));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($promotion->color()->match(Color::WHITE));
+        $this->assertTrue($promotion->position()->match(Pos::B8));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testKnightMove()
@@ -197,9 +197,9 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Knight);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::F3));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::F3));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testKnightCaptures()
@@ -232,11 +232,11 @@ class BasicRulesTest extends TestCase
         $taken = $last->capturedPiece();
 
         $this->assertTrue($playing instanceof Knight);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::D5));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::D5));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testBishopMove()
@@ -270,9 +270,9 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Bishop);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::C4));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::C4));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testBishopCaptures()
@@ -305,11 +305,11 @@ class BasicRulesTest extends TestCase
         $taken = $taken->capturedPiece();
 
         $this->assertTrue($playing instanceof Bishop);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::D5));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::D5));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testRookMove()
@@ -343,9 +343,9 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Rook);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::C1));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::C1));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testRookCaptures()
@@ -378,11 +378,11 @@ class BasicRulesTest extends TestCase
         $taken = $taken->capturedPiece();
 
         $this->assertTrue($playing instanceof Rook);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Pawn);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::A7));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::A7));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testQueenMove()
@@ -416,9 +416,9 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Queen);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::G4));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::G4));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testQueenCaptures()
@@ -451,11 +451,11 @@ class BasicRulesTest extends TestCase
         $taken = $taken->capturedPiece();
 
         $this->assertTrue($playing instanceof Queen);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Bishop);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::G4));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::G4));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testKingMove()
@@ -489,9 +489,9 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof King);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::E2));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::E2));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testKingCaptures()
@@ -524,11 +524,11 @@ class BasicRulesTest extends TestCase
         $taken = $taken->capturedPiece();
 
         $this->assertTrue($playing instanceof King);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
         $this->assertTrue($taken instanceof Bishop);
-        $this->assertTrue($taken->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::E3));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($taken->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::E3));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testKingCastlingKingSide()
@@ -563,11 +563,11 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof King);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::G1));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::G1));
         $this->assertTrue($rook instanceof Rook);
-        $this->assertTrue($rook->color()->is(Color::WHITE));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::BLACK));
+        $this->assertTrue($rook->color()->match(Color::WHITE));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::BLACK));
     }
 
     public function testKingCastlingQueenSide()
@@ -602,11 +602,11 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof King);
-        $this->assertTrue($playing->color()->is(Color::BLACK));
-        $this->assertTrue($playing->position()->isAt(Pos::C8));
+        $this->assertTrue($playing->color()->match(Color::BLACK));
+        $this->assertTrue($playing->position()->match(Pos::C8));
         $this->assertTrue($rook instanceof Rook);
-        $this->assertTrue($rook->color()->is(Color::BLACK));
-        $this->assertTrue($engine->board()->currentTrait()->is(Color::WHITE));
+        $this->assertTrue($rook->color()->match(Color::BLACK));
+        $this->assertTrue($engine->board()->currentTrait()->match(Color::WHITE));
     }
 
     public function testCheck()
@@ -640,8 +640,8 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Bishop);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::B5));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::B5));
         $this->assertTrue($engine->rules()->kingIsInCheck($engine->board(), Color::BLACK));
 
         $this->expectException(IllegalMove::class);
@@ -679,8 +679,8 @@ class BasicRulesTest extends TestCase
         $taken = $last->capturedPiece();
         $this->assertTrue($taken instanceof Pawn);
         $this->assertTrue($playing instanceof Queen);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::F7));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::F7));
         $this->assertTrue($engine->rules()->kingIsInCheck($engine->board(), Color::BLACK));
     }
 
@@ -716,7 +716,7 @@ class BasicRulesTest extends TestCase
 
         $this->assertNull($taken);
         $this->assertTrue($playing instanceof Queen);
-        $this->assertTrue($playing->color()->is(Color::WHITE));
-        $this->assertTrue($playing->position()->isAt(Pos::H5));
+        $this->assertTrue($playing->color()->match(Color::WHITE));
+        $this->assertTrue($playing->position()->match(Pos::H5));
     }
 }

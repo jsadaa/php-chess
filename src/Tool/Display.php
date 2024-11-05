@@ -84,7 +84,7 @@ final readonly class Display
 
     private static function piece(?Piece $piece): void
     {
-        $piece !== null && $piece->color()->is(Color::WHITE) ?
+        $piece !== null && $piece->color()->match(Color::WHITE) ?
             self::setConsoleColorToWhite() :
             self::setConsoleColorToBlack();
         echo Icon::fromPiece($piece)->value . " ";

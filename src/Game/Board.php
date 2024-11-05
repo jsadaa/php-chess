@@ -83,17 +83,17 @@ final class Board
         if ($playingPiece instanceof Pawn) {
             $this->halfmoveClock = 0;
             $currentColor = $playingPiece->color();
-            $direction = $currentColor->is(Color::WHITE) ? -8 : 8;
+            $direction = $currentColor->match(Color::WHITE) ? -8 : 8;
 
             // Remove the opponent pawn if the move is an en passant
-            if ($this->hasEnPassantCandidate() && $this->enPassant()->isAt($nextPos)) {
+            if ($this->hasEnPassantCandidate() && $this->enPassant()->match($nextPos)) {
                 $opponentPawnPos = $nextPos->add(-$direction);
                 $takenPiece = $this->getPieceAt($opponentPawnPos);
                 $this->setPieceAt($opponentPawnPos, null);
             }
 
             // Set the en passant candidate if the pawn moves two steps forward from the starting position
-            if ($startPos->isPawnStartingPos($currentColor) && $nextPos->isAt($startPos->add(2 * $direction))) {
+            if ($startPos->isPawnStartingPos($currentColor) && $nextPos->match($startPos->add(2 * $direction))) {
                 $this->setEnPassantCandidate($startPos->add($direction));
             } else {
                 $this->setEnPassantCandidate(null);
@@ -106,7 +106,7 @@ final class Board
 
         if ($playingPiece instanceof King) {
             if (
-                $playingPiece->color()->is(Color::WHITE) &&
+                $playingPiece->color()->match(Color::WHITE) &&
                 $nextPos->isCastlingTargetPos(Color::WHITE, Castle::QUEEN_SIDE)
             ) {
                 $rook = $this->getPieceAt(Pos::A1);
@@ -115,7 +115,7 @@ final class Board
             }
 
             if (
-                $playingPiece->color()->is(Color::WHITE) &&
+                $playingPiece->color()->match(Color::WHITE) &&
                 $nextPos->isCastlingTargetPos(Color::WHITE, Castle::KING_SIDE)
             ) {
                 $rook = $this->getPieceAt(Pos::H1);
@@ -124,7 +124,7 @@ final class Board
             }
 
             if (
-                $playingPiece->color()->is(Color::BLACK) &&
+                $playingPiece->color()->match(Color::BLACK) &&
                 $nextPos->isCastlingTargetPos(Color::BLACK, Castle::QUEEN_SIDE)
             ) {
                 $rook = $this->getPieceAt(Pos::A8);
@@ -133,7 +133,7 @@ final class Board
             }
 
             if (
-                $playingPiece->color()->is(Color::BLACK) &&
+                $playingPiece->color()->match(Color::BLACK) &&
                 $nextPos->isCastlingTargetPos(Color::BLACK, Castle::KING_SIDE)
             ) {
                 $rook = $this->getPieceAt(Pos::H8);
@@ -290,7 +290,7 @@ final class Board
     public function isAttackedAt(Pos $pos, array $movesList): bool
     {
         foreach ($movesList as $move) {
-            if ($move->to()->isAt($pos)) {
+            if ($move->to()->match($pos)) {
                 return true;
             }
         }

@@ -71,7 +71,7 @@ enum Pos : int
     case G1 = 62;
     case H1 = 63;
 
-    public function isAt(Pos $pos): bool
+    public function match(Pos $pos): bool
     {
         return $this->value === $pos->value;
     }
@@ -233,26 +233,26 @@ enum Pos : int
     {
         return match ($color) {
             Color::WHITE => match ($side) {
-                Castle::KING_SIDE => $this->isAt(Pos::G1),
-                Castle::QUEEN_SIDE => $this->isAt(Pos::C1),
+                Castle::KING_SIDE => $this->match(Pos::G1),
+                Castle::QUEEN_SIDE => $this->match(Pos::C1),
             },
             Color::BLACK => match ($side) {
-                Castle::KING_SIDE => $this->isAt(Pos::G8),
-                Castle::QUEEN_SIDE => $this->isAt(Pos::C8),
+                Castle::KING_SIDE => $this->match(Pos::G8),
+                Castle::QUEEN_SIDE => $this->match(Pos::C8),
             },
         };
     }
 
     public function isOnPromotionRow(Color $color): bool
     {
-        return $color->is(Color::WHITE)
+        return $color->match(Color::WHITE)
             ? $this->value >= Pos::A8->value && $this->value <= Pos::H8->value // Rangée 8
             : $this->value >= Pos::A1->value && $this->value <= Pos::H1->value; // Rangée 1
     }
 
     public function isPawnStartingPos(Color $color): bool
     {
-        return $color->is(Color::WHITE)
+        return $color->match(Color::WHITE)
             ? $this->value >= Pos::A2->value && $this->value <= Pos::H2->value // Rangée 2
             : $this->value >= Pos::A7->value && $this->value <= Pos::H7->value; // Rangée 7
     }

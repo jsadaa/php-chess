@@ -15,7 +15,7 @@ enum Color
         };
     }
 
-    public function is(Color $color): bool
+    public function match(Color $color): bool
     {
         return $this === $color;
     }

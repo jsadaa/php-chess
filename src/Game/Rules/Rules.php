@@ -33,7 +33,7 @@ final readonly class Rules
     {
         $king = array_filter(
             $board->squareCases(),
-            fn(Piece|null $piece) => $piece instanceof King && $piece->color()->is($color)
+            fn(Piece|null $piece) => $piece instanceof King && $piece->color()->match($color)
         );
 
         $kingPos = array_values($king)[0]->position();
@@ -57,7 +57,7 @@ final readonly class Rules
         $moves = [];
 
         foreach ($board->squareCases() as $piece) {
-            if ($piece === null || !$piece->color()->is($color)) {
+            if ($piece === null || !$piece->color()->match($color)) {
                 continue;
             }
 
@@ -89,7 +89,7 @@ final readonly class Rules
         $moves = [];
         $startPos = $piece->position();
         $color = $piece->color();
-        $direction = $color->is(Color::WHITE) ? -8 : 8;
+        $direction = $color->match(Color::WHITE) ? -8 : 8;
 
         // ONE STEP FORWARD
         $nextPos = $startPos->add($direction);
@@ -120,9 +120,9 @@ final readonly class Rules
         foreach ($captures as $nextPos) {
             if ($nextPos->isOnPromotionRow($color)) {
                 $moves = array_merge($moves, $this->generatePawnPromotions($startPos, $nextPos));
-            } elseif ($board->isOccupiedAt($nextPos) && $board->getPieceAt($nextPos)->color()->is($color->opponent())) {
+            } elseif ($board->isOccupiedAt($nextPos) && $board->getPieceAt($nextPos)->color()->match($color->opponent())) {
                 $moves[] = Move::new($startPos, $nextPos);
-            } elseif ($board->hasEnPassantCandidate() && $board->enPassant()->isAt($nextPos)) {
+            } elseif ($board->hasEnPassantCandidate() && $board->enPassant()->match($nextPos)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -190,7 +190,7 @@ final readonly class Rules
                 $nextPos = Pos::fromIndex($mailbox120Pos);
 
                 if ($board->isOccupiedAt($nextPos)) {
-                    if ($board->getPieceAt($nextPos)->color()->is($opponentColor)) {
+                    if ($board->getPieceAt($nextPos)->color()->match($opponentColor)) {
                         $moves[] = Move::new($startPos, $nextPos);
                     }
 
@@ -244,7 +244,7 @@ final readonly class Rules
 
             $nextPos = Pos::fromIndex($mailbox120Pos);
 
-            if (!$board->isOccupiedAt($nextPos) || $board->getPieceAt($nextPos)->color()->is($opponentColor)) {
+            if (!$board->isOccupiedAt($nextPos) || $board->getPieceAt($nextPos)->color()->match($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -310,7 +310,7 @@ final readonly class Rules
 
             $nextPos = Pos::fromIndex($mailbox120Pos);
 
-            if (!$board->isOccupiedAt($nextPos) || $board->getPieceAt($nextPos)->color()->is($opponentColor)) {
+            if (!$board->isOccupiedAt($nextPos) || $board->getPieceAt($nextPos)->color()->match($opponentColor)) {
                 $moves[] = Move::new($startPos, $nextPos);
             }
         }
@@ -322,12 +322,12 @@ final readonly class Rules
         // Castling
 
         if ($this->kingCanCastle($board, $color, $startPos, Castle::KING_SIDE)) {
-            $moves[] = Move::new($startPos, $color->is(Color::WHITE) ? Pos::G1 : Pos::G8);
+            $moves[] = Move::new($startPos, $color->match(Color::WHITE) ? Pos::G1 : Pos::G8);
         }
 
 
         if ($this->kingCanCastle($board, $color, $startPos, Castle::QUEEN_SIDE)) {
-            $moves[] = Move::new($startPos, $color->is(Color::WHITE) ? Pos::C1 : Pos::C8);
+            $moves[] = Move::new($startPos, $color->match(Color::WHITE) ? Pos::C1 : Pos::C8);
         }
 
         return $moves;
@@ -353,7 +353,7 @@ final readonly class Rules
         $movesList = $this->movesListOf($board, $opponent, false);
 
         if ($side->is(Castle::KING_SIDE)) {
-            $kingSideRookPos = $color->is(Color::WHITE) ? Pos::H1 : Pos::H8;
+            $kingSideRookPos = $color->match(Color::WHITE) ? Pos::H1 : Pos::H8;
             $kingSideRook = $board->getPieceAt($kingSideRookPos);
 
             if (
@@ -361,8 +361,8 @@ final readonly class Rules
                 !$kingSideRook->hasAlreadyMoved()
             ) {
 
-                $kingSideCaseF = $color->is(Color::WHITE) ? Pos::F1 : Pos::F8;
-                $kingSideCaseG = $color->is(Color::WHITE) ? Pos::G1 : Pos::G8;
+                $kingSideCaseF = $color->match(Color::WHITE) ? Pos::F1 : Pos::F8;
+                $kingSideCaseG = $color->match(Color::WHITE) ? Pos::G1 : Pos::G8;
 
                 return !$board->isOccupiedAt($kingSideCaseF) &&
                     !$board->isAttackedAt($kingSideCaseF, $movesList) &&
@@ -374,13 +374,13 @@ final readonly class Rules
             return false;
         }
 
-        $queenSideRookPos = $color->is(Color::WHITE) ? Pos::A1 : Pos::A8;
+        $queenSideRookPos = $color->match(Color::WHITE) ? Pos::A1 : Pos::A8;
         $queenSideRook = $board->getPieceAt($queenSideRookPos);
 
         if ($queenSideRook instanceof Rook && !$queenSideRook->hasAlreadyMoved()) {
-            $queenSideCaseB = $color->is(Color::WHITE) ? Pos::B1 : Pos::B8;
-            $queenSideCaseC = $color->is(Color::WHITE) ? Pos::C1 : Pos::C8;
-            $queenSideCaseD = $color->is(Color::WHITE) ? Pos::D1 : Pos::D8;
+            $queenSideCaseB = $color->match(Color::WHITE) ? Pos::B1 : Pos::B8;
+            $queenSideCaseC = $color->match(Color::WHITE) ? Pos::C1 : Pos::C8;
+            $queenSideCaseD = $color->match(Color::WHITE) ? Pos::D1 : Pos::D8;
 
             return !$board->isOccupiedAt($queenSideCaseB) &&
                 !$board->isOccupiedAt($queenSideCaseC) &&

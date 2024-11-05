@@ -178,7 +178,7 @@ final readonly class Engine
         if (!$canStillMove) {
             $res = match (true) {
                 $this->rules()->kingIsInCheck($this->board(), $this->board()->currentTrait()) =>
-                $this->board()->currentTrait()->is(Color::WHITE) ?
+                $this->board()->currentTrait()->match(Color::WHITE) ?
                     GameStatus::BLACK_MATES : GameStatus::WHITE_MATES,
                 default => GameStatus::STALEMATE,
             };
